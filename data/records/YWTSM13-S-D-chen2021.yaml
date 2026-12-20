@@ -1,0 +1,28 @@
+id: htm:YWTSM13-S-D-chen2021
+property: solubility
+law: sieverts
+material: ods_14ywt_sm13
+isotope: D
+method: gas-permeation
+sample:
+  form: 14YWT-SM13 ODS steel, disk 12.6 mm diameter, about 1 mm thick
+source:
+  doi: 10.1016/j.jnucmat.2021.152904
+  location: Table 2 (Phi0, D0 and KS0 columns), Fig. 2(b), 3(b) and 4
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 5.11
+    unit: mol m^-3 MPa^-0.5
+  act_energy:
+    value: -4.8
+    unit: kJ/mol
+  range:
+    value: [623, 873]
+    unit: K
+note: >-
+  Sieverts' constant computed by the authors as permeability over diffusivity (Eq. 9 and 10), not measured on its own. Table 2 values are consistent: 6.49e-05/1.27e-05 = 5.11 and 45.8 - 50.6 = -4.8 kJ/mol. The range is the one printed in Table 2.
+curation:
+  status: draft
+  flags:
+  - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values against the journal version'

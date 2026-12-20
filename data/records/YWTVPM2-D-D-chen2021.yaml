@@ -1,0 +1,27 @@
+id: htm:YWTVPM2-D-D-chen2021
+property: diffusivity
+material: ods_9ywtv_pm2
+isotope: D
+method: time-lag
+sample:
+  form: 9YWTV-PM2 ODS steel, disk 12.6 mm diameter, about 1 mm thick
+source:
+  doi: 10.1016/j.jnucmat.2021.152904
+  location: Table 2 (Phi0, D0 and KS0 columns), Fig. 2(b), 3(b) and 4
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 1.62e-06
+    unit: m^2/s
+  act_energy:
+    value: 41.7
+    unit: kJ/mol
+  range:
+    value: [623, 873]
+    unit: K
+note: >-
+  Time-lag diffusivity (Eq. 6). No break in slope is seen for the ODS steels and the data are scattered (section 3.1). The range is the one printed in Table 2.
+curation:
+  status: draft
+  flags:
+  - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values against the journal version'

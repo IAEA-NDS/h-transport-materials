@@ -74,6 +74,8 @@ body:
     - fe22cr5al
     - flibe
     - flinak
+    - fta1
+    - g91_steel
     - gold
     - graphite
     - hastelloy_n
@@ -86,10 +88,13 @@ body:
     - li50pb50
     - lipb
     - lithium
+    - m4_fe10cr
     - molybdenum
     - nickel
     - nimonic_80a
     - niobium
+    - ods_14ywt_sm13
+    - ods_9ywtv_pm2
     - ods_eurofer
     - oxidized_1605
     - palladium
@@ -105,6 +110,7 @@ body:
     - thermacore
     - thermacore_oxidized
     - titanium
+    - tt3mt
     - tungsten
     - tzm
     - v4cr4ti

@@ -1,0 +1,28 @@
+id: htm:M4Fe10Cr-P-D-chen2021
+property: permeability
+law: sieverts
+material: m4_fe10cr
+isotope: D
+method: gas-permeation
+sample:
+  form: M4 Fe-10Cr ODS steel, disk 12.6 mm diameter, about 1 mm thick
+source:
+  doi: 10.1016/j.jnucmat.2021.152904
+  location: Table 2 (Phi0, D0 and KS0 columns), Fig. 2(b), 3(b) and 4
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 1.53e-05
+    unit: mol m^-1 s^-1 MPa^-0.5
+  act_energy:
+    value: 37.8
+    unit: kJ/mol
+  range:
+    value: [623, 873]
+    unit: K
+note: >-
+  Gas-driven permeation at ORNL (LAMDA), 623-873 K in 50 K steps, upstream D2 at four pressures, flux proportional to p^0.5. The range is the one printed in Table 2 for this steel.
+curation:
+  status: draft
+  flags:
+  - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values against the journal version'

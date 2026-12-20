@@ -1,0 +1,28 @@
+id: htm:G91-D-D-chen2021
+property: diffusivity
+material: g91_steel
+isotope: D
+method: time-lag
+sample:
+  form: Grade 91 steel (G91), disk 12.6 mm diameter, about 1 mm thick
+source:
+  doi: 10.1016/j.jnucmat.2021.152904
+  location: Table 2 (Phi0, D0 and KS0 columns), Fig. 2(b), 3(b) and 4
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 2.28e-07
+    unit: m^2/s
+  act_energy:
+    value: 23.4
+    unit: kJ/mol
+  range:
+    value: [623, 823]
+    unit: K
+note: >-
+  Time-lag diffusivity (Eq. 6). The paper sees a break in slope near 673 K and fits Eq. 7 to the points above it, as lattice diffusivity; below it trapping dominates (Table 2 gives Nt = 9.0e24 m^-3, Et = 55.5 kJ/mol, not stored here). The range is the one printed in Table 2.
+curation:
+  status: draft
+  flags:
+  - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values against the journal version'
+  - 'the lattice law is fitted above the slope break near 673 K, while Table 2 prints 623-823 K: check which range applies'

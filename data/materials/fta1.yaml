@@ -1,0 +1,9 @@
+id: fta1
+code: FTa1
+name: fta1
+families:
+- steel
+- alloy
+- metal
+note: >-
+  FTa1 castable nanostructured alloy, castable nanostructured alloy (CNA), as studied by Chen et al. 2021 (doi:10.1016/j.jnucmat.2021.152904), composition in its Table 1.
