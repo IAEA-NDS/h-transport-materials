@@ -1,0 +1,31 @@
+id: htm:SS316L-D-D-houben2019-b
+property: diffusivity
+material: 316l_steel
+isotope: D
+method: time-lag
+sample:
+  form: 316L(N)-IG (ITER grade), rough sample (rou_316L), ground with P1200 paper (average particle diameter 15.3 um), scratch depth about 500 nm
+source:
+  doi: 10.1016/j.nme.2019.01.030
+  location: Table 1 (rou_316L row), section 3
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 1.0e-7
+    unit: m^2/s
+  act_energy:
+    value: 47
+    unit: kJ/mol
+  range:
+    value: [400, 500]
+    unit: degC
+note: >-
+  Rough surface: the companion of htm:SS316L-P-D-houben2019-b. Lag times measured at 400 and 500 degC at four
+  pressure steps (25-800 mbar), D = d^2/(6L). Table 1 prints D0 = 1(1) x 1e-7 m2/s and ED = 47(1) kJ/mol, so the
+  pre-exponential has an uncertainty as large as its value. The permeation flux of this sample deviates slightly
+  from p^0.5 (x = 0.6).
+curation:
+  status: draft
+  flags:
+  - 'typed from Table 1: check the values'
+  - 'D0 is printed as 1(1) x 1e-7 m2/s, an uncertainty of 100%'
