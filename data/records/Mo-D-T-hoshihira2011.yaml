@@ -23,10 +23,21 @@ reported:
 note: >-
   GAS specimens only: loaded by gas absorption at 673 K, 0.27, 1.3 or 5.3 kPa of H2 containing T (T/H 5.0e-6) for 12 h, quenched to liquid N2, then immersed in a scintillation cocktail so that the evolved T is counted. The apparent diffusion coefficients come from fitting Eq. 2 (one-dimensional diffusion from a homogeneously loaded plate) to the T evolution curves (Fig. 2). The authors say the values are for H in solution sites but could still be influenced by trapping or surface oxidation (section 3.3). The glow-discharge (GDC) specimens are not included: their surfaces are blistered, the diffusion model did not fit and no law is given for them. Taken from the accepted manuscript of the Kyushu University repository (hdl.handle.net/2324/25687), so manuscript page numbers differ from the journal.
 curation:
-  status: draft
-  flags:
-  - 'typed from the abstract and section 3.3 of the accepted manuscript: check the values against the journal version'
-  - 'isotope T chosen because the tracer is T (the figures and text speak of hydrogen diffusion coefficients): check'
-  - 'method gas-absorption is the closest allowed value: loading is by gas absorption but the D is fitted to T release into a scintillation cocktail'
-  - 'the sign of the activation energy is not extractable from the text layer (exp(41 kJ/mol / RT)): stored as positive, i.e. exp(-Ea/RT), checked visually on the page image'
-  - 'the manuscript says the release bath was held at 298-358 K while the laws are printed for 273-323 K: range stored as printed'
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-21
+    pr: 420
+    commit: 6915315d2dc70dd3f557f54aaeec6f9f89f63c3e
+    note: Verified against the paper
+    resolved_flags:
+    - 'typed from the abstract and section 3.3 of the accepted manuscript: check the values against the
+      journal version'
+    - 'isotope T chosen because the tracer is T (the figures and text speak of hydrogen diffusion coefficients):
+      check'
+    - 'method gas-absorption is the closest allowed value: loading is by gas absorption but the D is fitted
+      to T release into a scintillation cocktail'
+    - 'the sign of the activation energy is not extractable from the text layer (exp(41 kJ/mol / RT)):
+      stored as positive, i.e. exp(-Ea/RT), checked visually on the page image'
+    - 'the manuscript says the release bath was held at 298-358 K while the laws are printed for 273-323
+      K: range stored as printed'
