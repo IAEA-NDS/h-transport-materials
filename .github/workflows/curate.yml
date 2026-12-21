@@ -17,8 +17,11 @@
 # request's data/ is only read as YAML. The comment reaches the script through
 # the event file, never through ${{ }} expressions inside `run:`.
 #
-# Pull requests from forks: the app cannot push to them, so the bot says so;
-# verify the records after merging, or with `htm curate verify` locally.
+# Pull requests from forks: the app pushes to the fork's branch when its
+# author ticked "Allow edits by maintainers" (GitHub gives that right to
+# whoever can push to this repository, the app included). Otherwise the bot
+# asks for it. Forks owned by an organisation do not offer that box: verify
+# the records after merging, or with `htm curate verify` locally.
 
 name: Curation bot
 
@@ -85,10 +88,16 @@ jobs:
             reply "This pull request is closed: verify the records in a new one, or with \`htm curate verify\`."
             exit 0
           fi
-          if [ "$(jq -r .head.repo.full_name "$RUNNER_TEMP/pr.json")" != "$GITHUB_REPOSITORY" ]; then
-            reply "This pull request comes from a fork, so I cannot commit to it. Verify the records once it is merged, or run \`htm curate verify <id> --by github:<login> --note ...\` on its branch."
+          head_repo=$(jq -r .head.repo.full_name "$RUNNER_TEMP/pr.json")
+          if [ "$head_repo" = null ]; then
+            reply "The branch of this pull request was deleted, so I cannot commit to it."
             exit 0
           fi
+          if [ "$head_repo" != "$GITHUB_REPOSITORY" ] && [ "$(jq -r .maintainer_can_modify "$RUNNER_TEMP/pr.json")" != true ]; then
+            reply "This pull request comes from a fork and I am not allowed to commit to it. @$(jq -r .user.login "$RUNNER_TEMP/pr.json"), could you tick **Allow edits by maintainers** in the right column of this pull request? Then comment \`/verify\` again. If the box is missing (forks owned by an organisation), verify the records once it is merged, or run \`htm curate verify <id> --by github:<login> --note ...\` on its branch."
+            exit 0
+          fi
+          echo "head_repo=$head_repo" >> "$GITHUB_OUTPUT"
           echo "base=$(jq -r .base.ref "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
           echo "head=$(jq -r .head.ref "$RUNNER_TEMP/pr.json")" >> "$GITHUB_OUTPUT"
           echo "go=true" >> "$GITHUB_OUTPUT"
@@ -105,6 +114,8 @@ jobs:
         if: steps.gate.outputs.go == 'true'
         uses: actions/checkout@v5
         with:
+          # the fork for a pull request from a fork: the commit is pushed there
+          repository: ${{ steps.gate.outputs.head_repo }}
           ref: ${{ steps.gate.outputs.head }}
           path: pr
           token: ${{ steps.app.outputs.token }}
@@ -123,7 +134,10 @@ jobs:
           BASE_REF: ${{ steps.gate.outputs.base }}
         run: |
           python -m pip install -e "./trusted[build]"
-          git -C pr worktree add --detach "$RUNNER_TEMP/base" "$(git -C pr merge-base "origin/${BASE_REF}" HEAD)"
+          # the base branch of this repository (origin is the fork for a
+          # pull request from a fork, and its copy of the base may be stale)
+          git -C pr fetch --quiet "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git" "+refs/heads/${BASE_REF}:refs/remotes/upstream/${BASE_REF}"
+          git -C pr worktree add --detach "$RUNNER_TEMP/base" "$(git -C pr merge-base "upstream/${BASE_REF}" HEAD)"
           jq .comment "$GITHUB_EVENT_PATH" > "$RUNNER_TEMP/comment.json"
           # the author of the issue a contribution bot PR comes from cannot verify its records
           issue_args=()
@@ -178,7 +192,7 @@ jobs:
             if [ "$COMMITTED" = true ]; then
               reaction=rocket
             else
-              printf '\n\nI could not push the commit (the branch moved since?): comment again.\n' >> "$RUNNER_TEMP/reply.md"
+              printf '\n\nI could not push the commit (the branch moved since? on a fork, was "Allow edits by maintainers" unticked?): comment again.\n' >> "$RUNNER_TEMP/reply.md"
               reaction=confused
             fi
           else
