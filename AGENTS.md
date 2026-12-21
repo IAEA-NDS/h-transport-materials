@@ -308,8 +308,9 @@ is `dev`.
   then always required and a sentence saying so is added to it. The bot reads
   that file from the base branch, never from the pull request.
   `.github/workflows/curate.yml` (must be on `main`) handles the comment and
-  commits to the PR branch; it never runs the PR's code and cannot push to
-  forks. A verified record whose values change must go back to draft or be
+  commits to the PR branch; it never runs the PR's code. It pushes to a fork's
+  branch only when the PR allows edits by maintainers, and otherwise asks the
+  contributor to tick that box. A verified record whose values change must go back to draft or be
   verified again: the `curation` job in `ci.yml` (`htm curate check`) fails
   otherwise.
 

@@ -85,14 +85,15 @@ async function frames(page: Page) {
 }
 
 test('adding a material moves the records shown with the axes, unless the reader asks for less motion', async ({ page }) => {
-  await open(page, '?property=diffusivity&material=tungsten');
-  await page.getByRole('button', { name: 'Steels' }).click();
-  await page.getByRole('menuitemcheckbox', { name: /^316L steel/ }).click();
+  // tungsten spans the wider range of diffusivities, so adding it moves the axes
+  await open(page, '?property=diffusivity&material=316l_steel');
+  await page.getByRole('button', { name: 'Pure metals' }).click();
+  await page.getByRole('menuitemcheckbox', { name: /^Tungsten/ }).click();
   await page.keyboard.press('Escape');
   expect(await frames(page)).toBeGreaterThan(2);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.getByRole('button', { name: 'Remove 316L steel' }).click();
+  await page.getByRole('button', { name: 'Remove Tungsten' }).click();
   expect(await frames(page)).toBeLessThanOrEqual(2);
 });
 
