@@ -22,7 +22,15 @@ reported:
 note: >-
   Time-lag diffusivity (Eq. 6). The paper sees a break in slope near 673 K and fits Eq. 7 to the points above it, as lattice diffusivity; below it trapping dominates (Table 2 gives Nt = 4.9e23 m^-3, Et = 74.9 kJ/mol, not stored here). The range is the one printed in Table 2.
 curation:
-  status: draft
-  flags:
-  - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values against the journal version'
-  - 'the lattice law is fitted above the slope break near 673 K, while Table 2 prints 623-873 K: check which range applies'
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-21
+    pr: 421
+    commit: ad68bb3e98a44f03209dadaa3b6b99470592e95b
+    note: Verified against the journal version of the manuscript
+    resolved_flags:
+    - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values
+      against the journal version'
+    - 'the lattice law is fitted above the slope break near 673 K, while Table 2 prints 623-873 K: check
+      which range applies'

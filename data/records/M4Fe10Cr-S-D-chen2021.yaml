@@ -23,6 +23,13 @@ reported:
 note: >-
   Sieverts' constant computed by the authors as permeability over diffusivity (Eq. 9 and 10), not measured on its own. Table 2 values are consistent: 1.53e-05/4.37e-05 = 0.35 and 37.8 - 60.5 = -22.7 kJ/mol. The range is the one printed in Table 2.
 curation:
-  status: draft
-  flags:
-  - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values against the journal version'
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-21
+    pr: 421
+    commit: ad68bb3e98a44f03209dadaa3b6b99470592e95b
+    note: Verified against the journal version of the manuscript
+    resolved_flags:
+    - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values
+      against the journal version'
