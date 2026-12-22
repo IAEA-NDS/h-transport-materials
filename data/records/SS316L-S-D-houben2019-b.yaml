@@ -17,6 +17,16 @@ reported:
   act_energy:
     value: 16
     unit: kJ/mol
+  pre_exp_uncertainty:
+    value: 2
+    unit: mol m^-3 mbar^-0.5
+    meaning: not_stated
+    note: 'Table 1 prints K0 = 7(2); the paper does not say what the bracketed digit is'
+  act_energy_uncertainty:
+    value: 2
+    unit: kJ/mol
+    meaning: not_stated
+    note: 'Table 1 prints 16(2)'
   range:
     value: [400, 500]
     unit: degC

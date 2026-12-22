@@ -16,6 +16,16 @@ reported:
   act_energy:
     value: 47
     unit: kJ/mol
+  pre_exp_uncertainty:
+    value: 1.0e-7
+    unit: m^2/s
+    meaning: not_stated
+    note: 'Table 1 prints D0 = 1(1) x 1e-7 m2/s; the paper does not say what the bracketed digit is'
+  act_energy_uncertainty:
+    value: 1
+    unit: kJ/mol
+    meaning: not_stated
+    note: 'Table 1 prints 47(1)'
   range:
     value: [400, 500]
     unit: degC

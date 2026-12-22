@@ -15,6 +15,16 @@ reported:
   act_energy:
     value: 7.0
     unit: kJ * mol**-1
+  pre_exp_uncertainty:
+    value: 2.0
+    unit: mol * m**-3 * mbar**-0.5
+    meaning: not_stated
+    note: 'Table 1 (row 316L) prints K0 = 1(2); the paper does not say what the bracketed digit is. The uncertainty is twice the value'
+  act_energy_uncertainty:
+    value: 2.0
+    unit: kJ * mol**-1
+    meaning: not_stated
+    note: 'Table 1 prints 7(2)'
   range:
     value:
     - 400.0
