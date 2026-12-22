@@ -1,0 +1,61 @@
+id: htm:CuCrZr-P-H-pealva2012
+property: permeability
+law: sieverts
+material: cucrzr
+isotope: H
+method: gas-permeation
+sample:
+  form: ELBRODUR (KME Germany AG), precipitation-hardened CuCrZr, 0.65 wt% Cr and 0.05 wt% Zr, rest Cu, solution
+    annealed 1253 K 1 h, water quenched, aged 748 K 2 h
+source:
+  doi: 10.5772/34469
+  location: section 4, permeability equation and Table 1 (curve 1), Fig. 7 (squares)
+reported:
+  form: points
+  file: CuCrZr-P-H-pealva2012.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol m^-1 Pa^-0.5 s^-1
+  digitised_from: Fig. 7
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 2.38e-7
+      unit: mol m^-1 Pa^-0.5 s^-1
+    act_energy:
+      value: 73.9
+      unit: kJ/mol
+    range:
+      value: [593, 773]
+      unit: K
+note: >-
+  ELBRODUR is the PH-CuCrZr grade of the authors' own unpublished permeation tests (section 4 says the
+  individual values are "not published"). Gas evolution permeation, 9 tests at 688 K to check the diffusion-limited
+  regime (flux proportional to p^0.52), temperatures 573 to 793 K in the text and loading pressures 1e3 to 1e5 Pa.
+  The range is the one printed in Table 1 (593 to 773 K). The chapter says "hydrogen" and does not name the isotope.
+  The law equals the product of the diffusivity and Sieverts' constant of the same table (htm:CuCrZr-D-D-pealva2012,
+  htm:CuCrZr-S-D-pealva2012, which carry the same D0, Ed, KS0 and Es but are labelled D). The points are the ten
+  squares of curve 1 in Fig. 7, read by the centre of each marker against the plot frame. Their least-squares
+  Arrhenius fit gives 2.32e-7 mol m^-1 Pa^-0.5 s^-1 and 73.8 kJ/mol, against 2.38e-7 and 73.9 in Table 1.
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0002-5379-9173
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-22
+    pr: 419
+    commit: ef9451e3f06644a190d22cebf3e3dca8940832f8
+    note: Verified against paper's table 1 + points in Figure 7. Keep the temperature range reported in
+      the table.
+    resolved_flags:
+    - 'typed from section 4 and Table 1: check the values and the units'
+    - 'digitised from Fig. 7: check the points against the figure'
+    - the range printed in Table 1 is 593-773 K, the text gives 573-793 K for the tests
+    - the chapter does not name the isotope (hydrogen)
