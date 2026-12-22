@@ -1,0 +1,38 @@
+id: htm:FTa1-D-D-chen2021
+property: diffusivity
+material: fta1
+isotope: D
+method: time-lag
+sample:
+  form: FTa1 castable nanostructured alloy, disk 12.6 mm diameter, about 1 mm thick
+source:
+  doi: 10.1016/j.jnucmat.2021.152904
+  location: Table 2 (Phi0, D0 and KS0 columns), Fig. 2(b), 3(b) and 4
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 1.04e-07
+    unit: m^2/s
+  act_energy:
+    value: 16.5
+    unit: kJ/mol
+  range:
+    value: [623, 823]
+    unit: K
+note: >-
+  Time-lag diffusivity (Eq. 6). The paper sees a break in slope near 623 K and fits Eq. 7 to the points above it, as lattice diffusivity; below it trapping dominates (Table 2 gives Nt = 8.5e20 m^-3, Et = 97.0 kJ/mol, not stored here). The range is the one printed in Table 2.
+curation:
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-21
+    pr: 421
+    commit: ad68bb3e98a44f03209dadaa3b6b99470592e95b
+    note: Verified against the journal version of the manuscript
+    resolved_flags:
+    - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values
+      against the journal version'
+    - 'the lattice law is fitted above the slope break near 623 K, while Table 2 prints 623-823 K: check
+      which range applies'
+    - 'the 723 K point is anomalous (possible vanadium hydride, section 3.1): check whether the fit includes
+      it'

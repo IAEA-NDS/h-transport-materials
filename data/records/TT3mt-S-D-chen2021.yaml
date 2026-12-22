@@ -1,0 +1,35 @@
+id: htm:TT3mt-S-D-chen2021
+property: solubility
+law: sieverts
+material: tt3mt
+isotope: D
+method: gas-permeation
+sample:
+  form: TT3mt castable nanostructured alloy, disk 12.6 mm diameter, about 1 mm thick
+source:
+  doi: 10.1016/j.jnucmat.2021.152904
+  location: Table 2 (Phi0, D0 and KS0 columns), Fig. 2(b), 3(b) and 4
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 253
+    unit: mol m^-3 MPa^-0.5
+  act_energy:
+    value: 27.2
+    unit: kJ/mol
+  range:
+    value: [623, 873]
+    unit: K
+note: >-
+  Sieverts' constant computed by the authors as permeability over diffusivity (Eq. 9 and 10), not measured on its own. Table 2 values are consistent: 1.55e-05/6.13e-08 = 253 and 37.3 - 10.1 = 27.2 kJ/mol. The range is the one printed in Table 2.
+curation:
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-21
+    pr: 421
+    commit: ad68bb3e98a44f03209dadaa3b6b99470592e95b
+    note: Verified against the journal version of the manuscript
+    resolved_flags:
+    - 'typed from Table 2 of the submitted manuscript on OSTI (osti.gov/biblio/1887720): check the values
+      against the journal version'
