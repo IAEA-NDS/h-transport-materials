@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import { afterNavigate, goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import Plus from '@lucide/svelte/icons/plus';
@@ -11,6 +11,7 @@
   import { ISOTOPES } from '#lib/filters.ts';
   import { energy, number } from '#lib/format.ts';
   import { keep, keepFitted, restore, restoreFitted, type Dataset } from '#lib/overlay.ts';
+  import { dismiss, invited, readTour } from '#lib/tour.ts';
   import HelpLink from '#lib/components/HelpLink.svelte';
   import ExportMenu from '#lib/components/ExportMenu.svelte';
   import FilterBar from '#lib/components/FilterBar.svelte';
@@ -18,6 +19,7 @@
   import Plot from '#lib/components/Plot.svelte';
   import RecordDrawer from '#lib/components/RecordDrawer.svelte';
   import RecordTable from '#lib/components/RecordTable.svelte';
+  import Tour from '#lib/components/Tour.svelte';
   import VersionBar from '#lib/components/VersionBar.svelte';
 
   const DASH_ARRAYS = { solid: '', dash: '8 5', dot: '2 3' };
@@ -45,7 +47,36 @@
   const here = () => location.search + location.hash;
 
   function read() {
-    if (explorer && here() !== written) explorer.open(location.search, location.hash);
+    if (explorer && here() !== written) open(explorer);
+  }
+
+  function open(to: Explorer) {
+    const { tour, search } = readTour(location.search);
+    to.endTour(); // the address leads elsewhere
+    to.open(search, location.hash);
+    // once the address of the reader's view is written: it stays during the tour
+    if (tour) void tick().then(startTour);
+  }
+
+  let inviting = $state(false);
+  let startButton = $state<HTMLElement | null>(null);
+  /** where the reader was in the page */
+  let scrolled = 0;
+
+  function closeInvitation() {
+    inviting = false;
+    dismiss();
+  }
+  function startTour() {
+    scrolled = scrollY;
+    closeInvitation();
+    explorer?.showStep(0);
+  }
+  async function endTour() {
+    explorer?.endTour();
+    await tick();
+    scrollTo(0, scrolled);
+    startButton?.focus({ preventScroll: true });
   }
 
   // on arrival, and when a link or the history leads to another view of this page
@@ -53,8 +84,9 @@
     if (explorer) return read();
     try {
       const loaded = await Explorer.load(await loadSite());
-      loaded.open(location.search, location.hash);
+      inviting = invited(location.search, location.hash);
       explorer = loaded;
+      open(loaded);
     } catch (e) {
       error = e instanceof Error ? e.message : String(e);
     }
@@ -62,7 +94,8 @@
 
   // the address follows the view, so that it can be copied at any time
   $effect(() => {
-    if (!explorer) return;
+    // the view of the tour is not the reader's: neither shared nor kept
+    if (!explorer || explorer.touring !== null) return;
     const address = explorer.address;
     explorer.store();
     untrack(() => {
@@ -100,6 +133,12 @@
 {:else}
   {@const { filters, shown, current, site, property, unit, colouring } = explorer}
   {@const focused = shown.find((e) => e.id === (hovered ?? current?.id))}
+  {#if inviting}
+    <p class="invitation">
+      <span>New to the explorer? <button class="link" type="button" onclick={startTour}>Take a one-minute tour</button></span>
+      <button class="dismiss" type="button" onclick={closeInvitation} aria-label="Close the invitation" title="Close"><X /></button>
+    </p>
+  {/if}
   <VersionBar {explorer} />
   <FilterBar {explorer} />
 
@@ -132,7 +171,7 @@
             <button class="link" type="button" onclick={() => (filters.materials = [])}>Clear all</button>
           {/if}
         </div>
-        <div class="tools">
+        <div class="tools" data-tour="tools">
           <label>
             Colour by
             <select bind:value={filters.colour}>
@@ -146,6 +185,7 @@
             <button type="button" aria-pressed={filters.inverse} onclick={() => (filters.inverse = true)}>1000/T</button>
             <button type="button" aria-pressed={!filters.inverse} onclick={() => (filters.inverse = false)}>T</button>
           </div>
+          <button class="link" type="button" bind:this={startButton} onclick={startTour}>Take the tour</button>
         </div>
       </div>
 
@@ -157,20 +197,22 @@
         </ul>
       {/if}
 
-      <Plot
-        entries={shown}
-        {property}
-        {unit}
-        colours={colouring.colours}
-        mean={explorer.mean}
-        spread={explorer.spread}
-        inverse={filters.inverse}
-        showPoints={filters.points}
-        focus={hovered ?? current?.id ?? null}
-        onselect={(id) => explorer?.select(id)}
-        own={own.filter((d) => d.property === property.id && d.law === filters.law)}
-        {ownFit}
-      />
+      <div data-tour="plot">
+        <Plot
+          entries={shown}
+          {property}
+          {unit}
+          colours={colouring.colours}
+          mean={explorer.mean}
+          spread={explorer.spread}
+          inverse={filters.inverse}
+          showPoints={filters.points}
+          focus={hovered ?? current?.id ?? null}
+          onselect={(id) => explorer?.select(id)}
+          own={own.filter((d) => d.property === property.id && d.law === filters.law)}
+          {ownFit}
+        />
+      </div>
 
       <OwnData
         datasets={own}
@@ -232,7 +274,7 @@
         <span>Each curve covers the temperature range of its source.</span>
       </p>
 
-      <div class="heading">
+      <div class="heading" data-tour="heading">
         <h2>{shown.length} {shown.length === 1 ? 'record' : 'records'}</h2>
         <span class="add">
           <ExportMenu
@@ -246,15 +288,17 @@
         </span>
       </div>
       {#if shown.length}
-        <RecordTable
-          entries={shown}
-          {unit}
-          colours={colouring.colours}
-          {tag}
-          selected={current?.id ?? null}
-          onselect={(id) => explorer?.select(id)}
-          onhover={(id) => (hovered = id)}
-        />
+        <div data-tour="table">
+          <RecordTable
+            entries={shown}
+            {unit}
+            colours={colouring.colours}
+            {tag}
+            selected={current?.id ?? null}
+            onselect={(id) => explorer?.select(id)}
+            onhover={(id) => (hovered = id)}
+          />
+        </div>
       {:else}
         <p class="quiet">
           No {property.label.toLowerCase()} record for these choices.
@@ -265,7 +309,7 @@
       {/if}
     </div>
     {#if current}
-      <div class="drawer">
+      <div class="drawer" data-tour="record">
         <RecordDrawer
           entry={current}
           {property}
@@ -280,9 +324,28 @@
       </div>
     {/if}
   </div>
+  {#if explorer.touring !== null}
+    <Tour step={explorer.touring} onstep={(step) => explorer?.showStep(step)} onend={endTour} />
+  {/if}
 {/if}
 
 <style>
+  .invitation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px var(--gutter);
+    background: var(--accent-wash);
+    font-size: 15px;
+  }
+  .dismiss {
+    padding: 4px;
+    border: 0;
+    background: none;
+    color: var(--ink-2);
+    line-height: 0;
+  }
   .message {
     min-height: 60vh;
     padding: 32px var(--gutter);

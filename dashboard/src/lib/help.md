@@ -57,6 +57,10 @@ See [Uncertainties](site:docs/user/records.html#uncertainties).
 
 # Using the explorer
 
+## Is there a guided tour? {#tour}
+
+Yes: [take the tour](site:?tour=yes). In seven steps and about a minute, it shows how to choose records, read the plot, and trace a value to its paper. It uses an example, then gives you back the view you had. "Take the tour", above the plot, starts it at any time; Escape ends it.
+
 ## How do I find a record? {#search}
 
 Type in "Search the records", at the top of every page (the `/` key goes there). The search covers the whole database, whatever the filters: materials and their other names, authors, titles, journals, DOIs, identifiers, notes, open questions and the reasons HTM gives for its choices.

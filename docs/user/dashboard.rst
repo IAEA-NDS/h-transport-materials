@@ -8,6 +8,14 @@ is a website to browse, plot and download the records.
 
 The *Help* page of the website answers the most frequent questions.
 
+Guided tour
+-----------
+
+*Take the tour*, above the plot, explains the explorer in seven steps, on the
+example of the diffusivity of hydrogen in tungsten. The view the reader had
+comes back at the end. The first visits show an invitation, until it is closed
+or the tour is taken; an address that describes a view never shows it.
+
 Choosing what to look at
 ------------------------
 
@@ -172,6 +180,8 @@ default value.
      - ``yes`` shows the spread
    * - ``db``
      - ``main`` shows the state of the ``main`` branch
+   * - ``tour``
+     - ``yes`` starts the guided tour. It then leaves the address
 
 Ending the address with ``#`` and the identifier of a record opens that record,
 for example ``#htm:W-D-H-frauenfelder1969``.

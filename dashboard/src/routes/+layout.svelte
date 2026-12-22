@@ -23,7 +23,7 @@
   <link rel="icon" href={asset('favicon.svg')} />
 </svelte:head>
 
-<header>
+<header data-tour="site">
   <a class="name" href={resolve('/')}>H-Transport Materials</a>
   <nav aria-label="Site">
     <a href={resolve('/')} aria-current={page.route.id === '/' ? 'page' : undefined}>Explorer</a>
