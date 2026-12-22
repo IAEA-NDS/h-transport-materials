@@ -40,8 +40,17 @@ note: >-
   follow from the C_D and p_D2 of the same rows (3.4, 3.3, 6.3e-3 with Eqs. 1 and 10); the six
   values and their mean are the same either way.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - 'typed from the abstract and section 4.4: check the value, the uncertainty and the units'
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-22
+    pr: 385
+    commit: 3519372c885599669cf5acadf716afc9fdb25f2e
+    note: 'Checked against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'typed from the abstract and section 4.4: check the value, the uncertainty and the units'
