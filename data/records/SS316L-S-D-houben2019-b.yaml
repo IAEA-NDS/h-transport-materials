@@ -1,0 +1,47 @@
+id: htm:SS316L-S-D-houben2019-b
+property: solubility
+law: sieverts
+material: 316l_steel
+isotope: D
+method: time-lag
+sample:
+  form: 316L(N)-IG (ITER grade), rough sample (rou_316L), ground with P1200 paper (average particle diameter 15.3 um), scratch depth about 500 nm
+source:
+  doi: 10.1016/j.nme.2019.01.030
+  location: Table 1 (rou_316L row), section 3
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 7
+    unit: mol m^-3 mbar^-0.5
+  act_energy:
+    value: 16
+    unit: kJ/mol
+  pre_exp_uncertainty:
+    value: 2
+    unit: mol m^-3 mbar^-0.5
+    meaning: not_stated
+    note: 'Table 1 prints K0 = 7(2); the paper does not say what the bracketed digit is'
+  act_energy_uncertainty:
+    value: 2
+    unit: kJ/mol
+    meaning: not_stated
+    note: 'Table 1 prints 16(2)'
+  range:
+    value: [400, 500]
+    unit: degC
+note: >-
+  Rough surface: the companion of htm:SS316L-P-D-houben2019-b. Computed by the authors from the permeation and
+  time-lag laws (K0 = P0/D0, dH = EP - ED; 7/1 = 7 and 63 - 47 = 16 kJ/mol), not measured on its own. Table 1 prints
+  K0 = 7(2) mol m-3 mbar-0.5 and dH = 16(2) kJ/mol. The range is that of the lag-time measurements (400 and 500 degC).
+curation:
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-22
+    pr: 423
+    commit: e4218cc1246137f3c8585a3366f6c4c19c2f1cac
+    note: Checked against the paper. The 100% uncertainty on the diffusivity pre-exp cannot be explained
+      at this stage and the best we can do is catalogue what is written in the paper.
+    resolved_flags:
+    - 'typed from Table 1: check the values'
