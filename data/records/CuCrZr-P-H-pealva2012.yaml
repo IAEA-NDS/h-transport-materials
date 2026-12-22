@@ -44,9 +44,16 @@ note: >-
   squares of curve 1 in Fig. 7, read by the centre of each marker against the plot frame. Their least-squares
   Arrhenius fit gives 2.32e-7 mol m^-1 Pa^-0.5 s^-1 and 73.8 kJ/mol, against 2.38e-7 and 73.9 in Table 1.
 curation:
-  status: draft
-  flags:
-  - 'typed from section 4 and Table 1: check the values and the units'
-  - 'digitised from Fig. 7: check the points against the figure'
-  - 'the range printed in Table 1 is 593-773 K, the text gives 573-793 K for the tests'
-  - 'the chapter does not name the isotope (hydrogen)'
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-22
+    pr: 419
+    commit: ef9451e3f06644a190d22cebf3e3dca8940832f8
+    note: Verified against paper's table 1 + points in Figure 7. Keep the temperature range reported in
+      the table.
+    resolved_flags:
+    - 'typed from section 4 and Table 1: check the values and the units'
+    - 'digitised from Fig. 7: check the points against the figure'
+    - the range printed in Table 1 is 593-773 K, the text gives 573-793 K for the tests
+    - the chapter does not name the isotope (hydrogen)
