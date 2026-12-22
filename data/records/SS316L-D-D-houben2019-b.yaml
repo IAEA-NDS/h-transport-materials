@@ -35,7 +35,14 @@ note: >-
   pre-exponential has an uncertainty as large as its value. The permeation flux of this sample deviates slightly
   from p^0.5 (x = 0.6).
 curation:
-  status: draft
-  flags:
-  - 'typed from Table 1: check the values'
-  - 'D0 is printed as 1(1) x 1e-7 m2/s, an uncertainty of 100%'
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-22
+    pr: 423
+    commit: e4218cc1246137f3c8585a3366f6c4c19c2f1cac
+    note: Checked against the paper. The 100% uncertainty on the diffusivity pre-exp cannot be explained
+      at this stage and the best we can do is catalogue what is written in the paper.
+    resolved_flags:
+    - 'typed from Table 1: check the values'
+    - D0 is printed as 1(1) x 1e-7 m2/s, an uncertainty of 100%

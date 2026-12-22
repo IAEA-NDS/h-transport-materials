@@ -35,6 +35,13 @@ note: >-
   time-lag laws (K0 = P0/D0, dH = EP - ED; 7/1 = 7 and 63 - 47 = 16 kJ/mol), not measured on its own. Table 1 prints
   K0 = 7(2) mol m-3 mbar-0.5 and dH = 16(2) kJ/mol. The range is that of the lag-time measurements (400 and 500 degC).
 curation:
-  status: draft
-  flags:
-  - 'typed from Table 1: check the values'
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-22
+    pr: 423
+    commit: e4218cc1246137f3c8585a3366f6c4c19c2f1cac
+    note: Checked against the paper. The 100% uncertainty on the diffusivity pre-exp cannot be explained
+      at this stage and the best we can do is catalogue what is written in the paper.
+    resolved_flags:
+    - 'typed from Table 1: check the values'
