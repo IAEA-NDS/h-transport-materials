@@ -45,6 +45,8 @@ note: >-
   Arrhenius fit gives 2.32e-7 mol m^-1 Pa^-0.5 s^-1 and 73.8 kJ/mol, against 2.38e-7 and 73.9 in Table 1.
 curation:
   status: verified
+  contributed_by:
+  - https://orcid.org/0000-0002-5379-9173
   verifications:
   - by: github:RemDelaporteMathurin
     date: 2026-12-22
