@@ -47,7 +47,22 @@ _COMPILED_DEFS = {
             "curation": {
                 "type": "object",
                 "required": ["status"],
-                "properties": {"status": {"enum": list(Curation.model_fields["status"].annotation.__args__)}},
+                "properties": {
+                    "status": {"enum": list(Curation.model_fields["status"].annotation.__args__)},
+                    "deprecated": {
+                        "type": ["object", "null"],
+                        "description": "set when the record should not be used any more",
+                        "required": ["reason", "date"],
+                        "properties": {
+                            "reason": _STRING,
+                            "date": {"type": "string", "format": "date"},
+                            "replaced_by": {
+                                "type": ["string", "null"],
+                                "description": "id of the record to use instead",
+                            },
+                        },
+                    },
+                },
             },
         },
     },

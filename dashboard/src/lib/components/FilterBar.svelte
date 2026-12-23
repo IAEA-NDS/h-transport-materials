@@ -88,6 +88,13 @@
         {/if}
       </div>
     </Panel>
+
+    {#if explorer.deprecated || filters.deprecated}
+      <label>
+        <input type="checkbox" bind:checked={explorer.filters.deprecated} /> Show deprecated ({explorer.deprecated})
+      </label>
+      <HelpLink to="deprecated" about="deprecated records" />
+    {/if}
   </div>
 </div>
 

@@ -45,6 +45,7 @@
           <td class="n">{range(e.range)}</td>
           <td class="n">{e.points?.T.length ?? ''}</td>
           <td>
+            {#if e.deprecated}<span class="tag changed">deprecated</span>{/if}
             {#if tag(e.id)}<span class="tag changed">{tag(e.id)}</span>{/if}
           </td>
         </tr>

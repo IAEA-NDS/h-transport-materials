@@ -136,7 +136,7 @@
   const shown = $derived(form && site ? preview(draft, form, site.properties) : null);
   const existing = $derived(
     property && draft.material
-      ? entries.filter((e) => e.record.property === property.id && (e.record.law ?? null) === (law ?? null) && e.record.material === draft.material)
+      ? entries.filter((e) => !e.deprecated && e.record.property === property.id && (e.record.law ?? null) === (law ?? null) && e.record.material === draft.material)
       : []
   );
   const colours = $derived(new Map(existing.map((e) => [e.id, 'var(--series-1)'])));

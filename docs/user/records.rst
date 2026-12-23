@@ -282,6 +282,33 @@ come from, and the reason.
         if prop.record["reported"]["form"] == "derived"
     ]
 
+Deprecated records
+------------------
+
+A record that should not be used any more is deprecated rather than deleted,
+since its identifier may be cited: for example when its values are wrong, when
+it is not the property it claims to be, or when another record replaces it. The
+``deprecated`` block of its ``curation`` gives the reason, the date and, in
+``replaced_by``, the record to use instead when there is one. Its status and
+its verifications stay as they were.
+
+``htm.database`` and the groups made from it (``htm.diffusivities``, ...) leave
+the deprecated records out. They can still be read:
+
+- ``htm.get(id)`` returns the record, with a warning that gives the reason and
+  the replacement;
+- ``htm.load(include_deprecated=True)`` returns every record:
+
+.. testcode::
+
+    deprecated = [
+        prop.record_id for prop in htm.load(include_deprecated=True)
+        if prop.record["curation"].get("deprecated")
+    ]
+
+The files of the database releases hold the deprecated records too: a program
+that reads them directly has to test ``curation.deprecated``.
+
 Reading another database release
 --------------------------------
 

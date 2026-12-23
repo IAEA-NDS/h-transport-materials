@@ -293,6 +293,15 @@ is `dev`.
   plots go to the orphan branch `bot-assets`. A PR from a fork only gets a
   read-only token: `record-report-publish.yml` (must be on `main`) posts its
   report, treating the uploaded files as untrusted.
+- Deprecation (decided on 23 December 2026): a record that is wrong or
+  superseded gets `curation.deprecated` (`reason`, `date`, optional
+  `replaced_by`) and is never deleted. *Propose to deprecate it* in the change
+  form makes the bot open a PR; merging it is the approval. Status, flags and
+  verifications stay. `htm.database` leaves these records out;
+  `htm.get` returns them with a warning and `htm.load(include_deprecated=True)`
+  returns all. The compiled JSON holds them all, so code reading it directly
+  must test the field. The build refuses a record in use that is computed from
+  a deprecated one, and a replacement that is missing or deprecated.
 - Contributed records are not in `data/migration/legacy.yaml`; the
   equivalence test skips them. Changing a migrated record's values still
   needs an `EXPECTED_DIFFERENCES` entry.

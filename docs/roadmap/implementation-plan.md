@@ -217,6 +217,8 @@ Cost: a saved copy of `index.html` no longer works offline on its own. Which is 
 
 - [x] **2.3b Problems are open flags.** Decided by Rémi on 16 December 2026. A problem raised on a record is an open flag, and the flags are the only place for it: no status, no separate kind of flag, no tag on the website. The change form adds a flag and makes a verified record a draft again. Record format 0.3.0. `htm:LiPb-D-H-fauvet1988` is a draft with its question kept.
 
+- [x] **2.3d Deprecated records.** Decided by Rémi on 23 December 2026 (issue #396). A record that is wrong or superseded is deprecated with a reason and, optionally, the record that replaces it, and stays in the database. The explorer hides it unless asked, `htm.database` leaves it out, and the change form proposes it. Record format 0.5.0. Left: deprecate the two records of Petucci 2013, once pull request #395 is merged.
+
 - [ ] **2.3c Error bars.** Decided by Rémi on 17 December 2026. Four kinds, kept apart: error bars on points, uncertainties printed for the parameters, the 95% band of HTM's fits, the spread between records. Printed uncertainties on the parameters are shown as text and not turned into a band; what an uncertainty means is always given, `not_stated` included; error bars do not weight the fits, so no published value changes. Record format 0.4.0.
   - [x] Format, build and Python interface (`band`, `spread`, `data_y_low`, `data_y_high`, `plot(show_uncertainty=True)`).
   - [x] Dashboard: error bars, band of the record in focus, spread of the selection.

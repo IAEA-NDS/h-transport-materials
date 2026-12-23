@@ -107,7 +107,7 @@ describe.skipIf(!python)('the package reads the JSON export', () => {
     const file = join(dir, 'export.json');
     writeFileSync(file, selectionJson(db, shown, selection));
     const out = python!(
-      'import sys, h_transport_materials as htm\nprint("\\n".join(sorted(p.record_id for p in htm.load(sys.argv[1]))))',
+      'import sys, h_transport_materials as htm\nprint("\\n".join(sorted(p.record_id for p in htm.load(sys.argv[1], include_deprecated=True))))',
       [file]
     );
     expect(out.status, out.stderr).toBe(0);

@@ -82,12 +82,13 @@ export function formatStatistics(f: StatisticsFilters): string {
   return search ? `?${search}` : '';
 }
 
-/** Whether a record is counted; "except" leaves the materials out, to count
+/** Whether a record is counted: never a deprecated one; "except" leaves the materials out, to count
  * what each of its options would add */
 export function counted(entry: Entry, f: StatisticsFilters, except?: 'materials'): boolean {
   const r = entry.record;
   const [from, to] = f.years;
   return (
+    !entry.deprecated &&
     (f.property === null || r.property === f.property) &&
     f.isotopes.includes(r.isotope) &&
     (from === null || entry.source.year >= from) &&

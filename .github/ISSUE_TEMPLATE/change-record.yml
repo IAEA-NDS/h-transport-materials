@@ -8,7 +8,7 @@ labels:
 body:
 - type: markdown
   attributes:
-    value: 'Fill in only what is wrong: **an empty field keeps the current value**. Coming from the [explorer](https://iaea-nds.github.io/h-transport-materials/), *Current values* shows what HTM holds now. A wrong material, isotope or property needs a new record: say so under *What is wrong* and choose *Only flag it*.'
+    value: 'Fill in only what is wrong: **an empty field keeps the current value**. Coming from the [explorer](https://iaea-nds.github.io/h-transport-materials/), *Current values* shows what HTM holds now. A wrong material, isotope or property needs a new record: say so under *What is wrong* and choose *Only flag it*. A record that should not be used at all (wrong, not the property it claims, a duplicate, replaced by another one) can be deprecated: it keeps its page, and leaves the default view of the explorer and of the Python package.'
 - type: input
   id: record
   attributes:
@@ -24,6 +24,7 @@ body:
     options:
     - Change the values
     - Only flag it for a verifier
+    - Propose to deprecate it
     default: 0
   validations:
     required: true
@@ -41,6 +42,14 @@ body:
     label: What is wrong, and where in the paper
   validations:
     required: true
+- type: input
+  id: replaced_by
+  attributes:
+    label: Record to use instead
+    description: Only to deprecate a record, when another one replaces it
+    placeholder: htm:W-D-H-frauenfelder1969
+  validations:
+    required: false
 - type: input
   id: location
   attributes:

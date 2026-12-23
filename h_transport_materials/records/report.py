@@ -502,6 +502,15 @@ def _values_changed(before, after):
     return keep(before) != keep(after) or law(before) != law(after) or points(before) != points(after)
 
 
+def _deprecated(rec):
+    return (rec.get("curation") or {}).get("deprecated")
+
+
+def _fmt_deprecated(deprecated):
+    instead = deprecated.get("replaced_by")
+    return f"{deprecated['reason']} ({deprecated['date']})" + (f"; use `{instead}` instead" if instead else "")
+
+
 def curation_section(base, head):
     """The table of the records a pull request adds or changes, with how to verify them"""
     d = diff(base, head)
@@ -512,6 +521,8 @@ def curation_section(base, head):
         if before is not None and status == "verified" and _values_changed(before, rec):
             if len(cur.get("verifications") or []) <= len((before.get("curation") or {}).get("verifications") or []):
                 status = "verified, **needs verifying again**: its values changed"
+        if _deprecated(rec):
+            status += ", **deprecated**"
         rows.append(f"| `{rec['id']}` | {status} | {len(cur.get('flags') or [])} |")
     if not rows:
         return ""
@@ -523,6 +534,8 @@ def curation_section(base, head):
 def _fmt_curation(rec):
     cur = rec.get("curation") or {}
     parts = [f"**{cur.get('status', 'draft')}**"]
+    if cur.get("deprecated"):
+        parts.append(f"**deprecated**: {_fmt_deprecated(cur['deprecated'])}")
     if cur.get("contributed_by"):
         parts.append("contributed by " + ", ".join(cur["contributed_by"]))
     for v in cur.get("verifications") or []:
@@ -559,6 +572,17 @@ def report_markdown(base, head, plot_urls=None):
             "| --- | --- | --- | --- |",
             *value_changes,
         ]
+    deprecated = [
+        f"- `{h['id']}`: {_fmt_deprecated(_deprecated(h))}"
+        for b, h in d["changed"]
+        if _deprecated(h) and not _deprecated(b)
+    ]
+    if deprecated:
+        parts += ["", "**Deprecated**: these records leave `htm.database` and the default view of the explorer.", ""]
+        parts += deprecated
+    restored = [f"`{h['id']}`" for b, h in d["changed"] if _deprecated(b) and not _deprecated(h)]
+    if restored:
+        parts += ["", f"**No longer deprecated**: {', '.join(restored)}."]
     curation = curation_section(base, head)
     if curation:
         parts += ["", curation]

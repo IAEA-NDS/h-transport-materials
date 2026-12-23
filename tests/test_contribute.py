@@ -664,6 +664,66 @@ def test_a_flag_makes_a_verified_record_a_draft_again(data):
     assert len(curation["verifications"]) == 1
 
 
+DEPRECATE = {"record": "W-D-H-frauenfelder1969", "kind": "Propose to deprecate it", "reason": "Not a  bulk\n value"}
+
+
+def test_deprecate(data):
+    path = data / "records" / "W-D-H-frauenfelder1969.yaml"
+    original = yaml.safe_load(path.read_text(encoding="utf-8"))
+    before = build.build(data)
+    fields = {**DEPRECATE, "replaced_by": "`W-D-H-esteban2001`"}
+    c = contribute.change_record(fields, data, author="jane", issue=12)
+    assert c.title == "Deprecate htm:W-D-H-frauenfelder1969 (issue #12)"
+    rec = _record(c)
+    deprecated = rec["curation"].pop("deprecated")
+    assert deprecated.pop("date")
+    assert deprecated == {"reason": "Not a bulk value", "replaced_by": "htm:W-D-H-esteban2001"}
+    assert rec == original  # nothing else changes: values, status, flags, contributors
+    c.write(data)
+    text = report.report_markdown(before, build.build(data))
+    assert "`htm:W-D-H-frauenfelder1969`: Not a bulk value" in text
+    assert "use `htm:W-D-H-esteban2001` instead" in text
+    with pytest.raises(ContributionError, match="already deprecated"):
+        contribute.change_record(DEPRECATE, data)
+    with pytest.raises(ContributionError, match="is deprecated too"):
+        contribute.change_record(
+            {**DEPRECATE, "record": "W-D-H-esteban2001", "replaced_by": "W-D-H-frauenfelder1969"}, data
+        )
+
+
+def test_a_verified_record_stays_verified_when_deprecated(data):
+    path = data / "records" / "W-D-H-frauenfelder1969.yaml"
+    content = yaml.safe_load(path.read_text(encoding="utf-8"))
+    content["curation"] = {"status": "verified", "verifications": [{"by": "github:jane", "date": "2026-12-16"}]}
+    path.write_text(yaml.safe_dump(content, sort_keys=False), encoding="utf-8")
+    assert _record(contribute.change_record(DEPRECATE, data))["curation"]["status"] == "verified"
+
+
+@pytest.mark.parametrize(
+    "extra,message",
+    [
+        ({"replaced_by": "W-D-H-nobody2000"}, "Record to use instead.*there is no record"),
+        ({"replaced_by": "W-D-H-frauenfelder1969"}, "cannot replace itself"),
+        ({"kind": "Change the values", "replaced_by": "W-D-H-esteban2001"}, "only for a record to deprecate"),
+    ],
+)
+def test_wrong_deprecations(data, extra, message):
+    with pytest.raises(ContributionError, match=message):
+        contribute.change_record({**DEPRECATE, **extra}, data)
+
+
+def test_deprecating_an_input_of_another_record_needs_a_maintainer(data):
+    law = {"property": "permeability", "law": "sieverts", "material": "tungsten", "isotope": "H", "method": "unknown"}
+    rep = {"form": "derived", "origin": "htm", "rationale": "test",
+           "factors": [{"record": f"htm:W-{p}-H-esteban2001", "power": 1} for p in "DS"]}
+    source = yaml.safe_load((data / "records" / "W-D-H-esteban2001.yaml").read_text(encoding="utf-8"))["source"]
+    content = {"id": "htm:W-P-H-esteban2001-z", **law, "source": source, "reported": rep, "curation": {"status": "draft"}}
+    (data / "records" / "W-P-H-esteban2001-z.yaml").write_text(yaml.safe_dump(content), encoding="utf-8")
+    with pytest.raises(ContributionError, match="computed from deprecated") as e:
+        contribute.change_record({**DEPRECATE, "record": "W-D-H-esteban2001"}, data)
+    assert e.value.maintainer
+
+
 def test_change_unknown_record(data):
     with pytest.raises(ContributionError, match="Did you mean `htm:W-D-H-frauenfelder1969`"):
         contribute.change_record({"record": "htm:W-D-H-frauenfelder1996", "kind": "Change the values", "reason": "x"}, data)

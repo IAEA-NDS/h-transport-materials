@@ -132,7 +132,7 @@
                       {#snippet child({ props })}
                         <a {...props} href={`${resolve('/')}${address(r)}`} onclick={() => (open = false)}>
                           <span class="head">
-                            <b>{@render marked(r.label)}</b>
+                            <b>{@render marked(r.label)}{#if r.entry.deprecated}&nbsp;<span class="tag changed">deprecated</span>{/if}</b>
                             <span>{r.property}, {r.entry.material}, {r.entry.record.isotope}</span>
                           </span>
                           <span class="title">{@render marked(r.title)}</span>
@@ -212,7 +212,7 @@
     background: var(--accent-wash);
     box-shadow: inset 3px 0 var(--accent);
   }
-  a span {
+  a span:not(.tag) {
     display: block;
   }
   .head {

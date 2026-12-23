@@ -21,6 +21,14 @@ A maintainer reviews each new record before it enters the database. Most of the 
 
 What remains to be checked is listed under "Open questions" in each record. Before relying on a value, compare it with the paper: each record gives its reference.
 
+## What is a deprecated record? {#deprecated}
+
+A record that should not be used any more: its values are wrong, it is not the property it claims to be, it repeats another record, or a better one replaces it. The record says why, and which record to use instead when there is one.
+
+It is not deleted, because its identifier may be cited: its page and its files stay at the same address. The explorer leaves it out unless you tick "Show deprecated", which appears beside the filters when the choices made include such records. The search lists it after the others, and the statistics do not count it.
+
+To propose one, choose "Propose a change" on the record, then "Propose to deprecate it" in the form.
+
 ## Why do two papers disagree? {#disagree}
 
 Measured values of the same property often differ by one or more orders of magnitude. Common reasons are the purity and microstructure of the sample, the state of its surface, hydrogen trapped at defects (mostly at low temperature), the method, and the temperature range.
@@ -126,7 +134,7 @@ The table of records per material and property shows where the database has data
 
 - The whole database: [htm-data.json](site:htm-data.json), the latest release.
 - One record: "Download as JSON" on its page.
-- The records the explorer shows: "Download these records", above the table. The JSON file has the format of the whole database, with only these records, their sources and materials, and the address of the view; the Python package reads it with `htm.load(path)`. The CSV file has one row per record, with its law in SI units, for a spreadsheet; the data points of the records are only in the JSON file.
+- The records the explorer shows: "Download these records", above the table. The JSON file has the format of the whole database, with only these records, their sources and materials, and the address of the view; the Python package reads it with `htm.load(path)` (with `include_deprecated=True` to keep the deprecated records). The CSV file has one row per record, with its law in SI units, for a spreadsheet; the data points of the records are only in the JSON file.
 - The plot: "Download image", above it, saves it as a PNG file, as it is shown (zoom included).
 - In Python: each record gives the lines that load it, under "In Python": with the package (`pip install h-transport-materials`), with the standard library alone, or as the parameters of [FESTIM 2](https://festim.readthedocs.io). The tab chosen stays for the next record.
 
@@ -136,7 +144,7 @@ The addresses of all the releases are in [Downloading the database](site:docs/us
 
 ## How do I report an error? {#error}
 
-Open the record and choose "Propose a change". The form is already filled in with the record: correct what is wrong and say where the right value is in the paper. To report a doubt without giving a value, choose "Only flag it for a verifier" in the form.
+Open the record and choose "Propose a change". The form is already filled in with the record: correct what is wrong and say where the right value is in the paper. To report a doubt without giving a value, choose "Only flag it for a verifier" in the form. If the record should not be used at all, choose "Propose to deprecate it".
 
 A GitHub account is needed. See [Contributing to HTM](site:docs/dev/contributing.html).
 

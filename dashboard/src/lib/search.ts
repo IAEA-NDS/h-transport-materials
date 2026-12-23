@@ -160,6 +160,7 @@ export function searchable(entries: Entry[], materials: Material[], site: SiteDa
     add('Sample', 2, r.sample?.form, r.sample?.surface, r.sample?.purity);
     add('Note', 1, r.note);
     add('Open question', 1, ...(r.curation.flags ?? []));
+    add('Deprecated', 1, entry.deprecated && 'deprecated', entry.deprecated?.reason);
     add('Correction', 1, ...(r.curation.errata ?? []));
     for (const check of r.curation.verifications ?? []) add('Check against the paper', 1, check.note);
     const steps = [...(r.transformations ?? []), ...(r.htm_assumptions ?? [])].map((s) => s.rationale);
@@ -196,6 +197,8 @@ export function search(all: Searchable[], question: string): Result[] {
   return found
     .sort(
       (a, b) =>
+        // the records to use come first
+        Number(!!a.item.entry.deprecated) - Number(!!b.item.entry.deprecated) ||
         b.score - a.score ||
         a.item.entry.label.localeCompare(b.item.entry.label) ||
         a.item.entry.id.localeCompare(b.item.entry.id)

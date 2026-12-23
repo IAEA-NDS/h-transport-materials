@@ -25,6 +25,8 @@ const read = <T>(path: string): T => JSON.parse(readFileSync(`${site}/${path}`, 
 const data = read<SiteData>('data/dashboard.json');
 const db = read<Database>('htm-data.json');
 const all = toEntries(db, data);
+/** the records counted: not the deprecated ones */
+const live = db.records.filter((r) => !r.curation.deprecated);
 
 const view = (address: string) => parseStatistics(new URL(address, 'https://example.org/').search, data.properties);
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -79,13 +81,13 @@ describe('counts of the whole database', () => {
   const whole = statistics(all, nothingChosen(), data);
 
   test('the totals agree with the database', () => {
-    expect(whole.totals.records).toBe(db.records.length);
-    expect(whole.totals.papers).toBe(new Set(db.records.map((r) => r.source.key)).size);
-    expect(whole.totals.materials).toBe(new Set(db.records.map((r) => r.material)).size);
+    expect(whole.totals.records).toBe(live.length);
+    expect(whole.totals.papers).toBe(new Set(live.map((r) => r.source.key)).size);
+    expect(whole.totals.materials).toBe(new Set(live.map((r) => r.material)).size);
   });
 
   test('every record is in one property, one kind of material and one isotope', () => {
-    for (const bars of [whole.property, whole.group, whole.isotope]) expect(sum(bars.series[0]!.values)).toBe(db.records.length);
+    for (const bars of [whole.property, whole.group, whole.isotope]) expect(sum(bars.series[0]!.values)).toBe(live.length);
   });
 
   test('a paper counts once per year and per journal', () => {
@@ -112,7 +114,7 @@ describe('counts of the whole database', () => {
 describe('a selection', () => {
   const f = view('?material=tungsten,nickel&isotope=T&split=material');
   const chosen = statistics(all, f, data);
-  const records = db.records.filter((r) => ['tungsten', 'nickel'].includes(r.material) && r.isotope === 'T');
+  const records = live.filter((r) => ['tungsten', 'nickel'].includes(r.material) && r.isotope === 'T');
 
   test('counts only its records', () => {
     expect(records.length).toBeGreaterThan(0);
@@ -188,17 +190,17 @@ describe('the coverage map', () => {
   test('every record is in one cell, whatever the columns', () => {
     for (const address of ['', '?coverage=isotope']) {
       const rows = cells(coverage(all, view(address), data));
-      expect(sum(rows.map((r) => r.records))).toBe(all.length);
+      expect(sum(rows.map((r) => r.records))).toBe(live.length);
       for (const r of rows) expect(sum(r.cells.map((c) => c.records))).toBe(r.records);
       const tungsten = rows.find((r) => r.material === 'tungsten')!;
-      expect(tungsten.records).toBe(all.filter((e) => e.record.material === 'tungsten').length);
+      expect(tungsten.records).toBe(all.filter((e) => !e.deprecated && e.record.material === 'tungsten').length);
     }
   });
   test('a cell counts the records of its material, property and isotope', () => {
     const map = coverage(all, view('?coverage=isotope'), data);
     const k = map.columns.findIndex((c) => c.property === 'diffusivity' && c.isotope === 'T');
     const row = cells(map).find((r) => r.material === 'tungsten')!;
-    expect(row.cells[k]!.records).toBe(all.filter((e) => e.record.material === 'tungsten' && e.record.property === 'diffusivity' && e.record.isotope === 'T').length);
+    expect(row.cells[k]!.records).toBe(all.filter((e) => !e.deprecated && e.record.material === 'tungsten' && e.record.property === 'diffusivity' && e.record.isotope === 'T').length);
   });
   test('materials by kind, those with most records first; only those with records', () => {
     const map = coverage(all, nothingChosen(), data);
@@ -239,4 +241,10 @@ describe('the coverage map', () => {
       expect(laws.filter((x) => x === cell.law).length).toBe(most);
     }
   });
+});
+
+test('a deprecated record is not counted', () => {
+  const [first, ...rest] = all.filter((e) => !e.deprecated);
+  const old = { ...first!, deprecated: { reason: 'a test', date: '2026-12-23' } };
+  expect(statistics([old, ...rest], nothingChosen(), data).totals.records).toBe(rest.length);
 });
