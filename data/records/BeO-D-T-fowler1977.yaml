@@ -36,11 +36,19 @@ note: >-
   in He or H2-He swept to an ion chamber (a proportional counter for powders). D comes from the short-time
   release fraction: Eq. 1 (recoil profile) for bulk specimens, Eq. 2 (uniform, spheres) for powders.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - 'typed from Table II: check the values and the units'
-  - >-
-    method: recoil injection of tritium (6Li(n,alpha)T) followed by isothermal release; no method of the
-    list matches (ion-implantation is the closest)
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-23
+    pr: 418
+    commit: eddc1062ac46f00522b53a16b457b957a759afc6
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'typed from Table II: check the values and the units'
+    - 'method: recoil injection of tritium (6Li(n,alpha)T) followed by isothermal release; no method of
+      the list matches (ion-implantation is the closest)'
