@@ -123,7 +123,7 @@ test('points too many for the address of the form are copied by hand', async ({ 
   await page.getByLabel('Data points', { exact: true }).check();
   const points = Array.from({ length: 600 }, (_, k) => `${1000 + k}, ${(1e-9 * (k + 1)).toExponential(3)}`).join('\n');
   await page.getByRole('textbox', { name: 'Data points' }).fill(points);
-  await page.getByLabel('Unit of y').fill('m^2/s');
+  await page.getByLabel('Unit of y', { exact: true }).fill('m^2/s');
   await expect(page.getByText('600 rows of 2 numbers')).toBeVisible();
   await expect(page.locator('.plot .own .marker')).toHaveCount(600);
   await next(page);
@@ -133,6 +133,92 @@ test('points too many for the address of the form are copied by hand', async ({ 
   expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')).toBe(points);
   const href = await page.getByRole('link', { name: 'Open the filled form on GitHub' }).getAttribute('href');
   expect(new URL(href!).searchParams.get('points')).toBeNull();
+});
+
+/** A figure of 800 x 600 pixels: 1000/T from 1 to 2 (x 100 to 700), D from 1e-10 to 1e-6 m2/s, log (y 500 to 100) */
+const FIGURE = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600"><rect width="800" height="600" fill="white"/>
+  <path d="M100 100V500H700" fill="none" stroke="black"/><circle cx="220" cy="200" r="5"/><circle cx="400" cy="300" r="5"/><path d="M400 280V320" stroke="black"/></svg>`;
+
+test('points are read from the image of a figure', async ({ page }) => {
+  await crossref(page);
+  await page.goto('./contribute/?property=diffusivity&material=tungsten&isotope=H&doi=10.1116/1.1492699');
+  await next(page);
+  await next(page);
+  await page.getByLabel('Data points', { exact: true }).check();
+  const open = () => page.getByRole('button', { name: 'Read them from a figure' }).click();
+  await open();
+
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('or choose an image').setInputFiles({ name: 'notes.png', mimeType: 'image/png', buffer: Buffer.from('not an image') });
+  await expect(dialog.getByRole('alert')).toContainText('could not be read as an image');
+  await dialog.getByLabel('or choose an image').setInputFiles({ name: 'fig3.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(FIGURE) });
+
+  const figure = dialog.getByRole('application');
+  await expect(figure).toBeVisible();
+  const click = async (x: number, y: number) => {
+    const box = (await figure.boundingBox())!;
+    await page.mouse.click(box.x + (x / 800) * box.width, box.y + (y / 600) * box.height);
+  };
+  await dialog.getByLabel('What the x axis shows').selectOption('1000/T (1/K)');
+  await dialog.getByLabel('What the labels of the y axis look like').selectOption('log');
+  await expect(dialog.getByRole('button', { name: 'Next: the points' })).toBeDisabled();
+  // the origin is clicked for both axes
+  for (const [x, y] of [[100, 500], [700, 500], [100, 500], [100, 100]] as const) await click(x, y);
+  await expect(dialog.locator('[data-key]')).toHaveCount(4);
+  await dialog.getByLabel('Value at x1').fill('1');
+  await dialog.getByLabel('Value at x2').fill('2');
+  await dialog.getByLabel('Value at y1').fill('10^-10');
+  await dialog.getByLabel('Value at y2').fill('1e-6');
+  await dialog.getByRole('button', { name: 'Next: the points' }).click();
+
+  // the second point first, with its error bar; the rows come in the order of x
+  await click(400, 300);
+  await dialog.getByRole('button', { name: 'Add its error bar' }).click();
+  await click(400, 280);
+  await expect(dialog.getByRole('button', { name: 'Use this point' })).toBeDisabled();
+  await click(400, 320);
+  await click(220, 200);
+  // a point too many, removed with the keyboard
+  await click(600, 400);
+  await expect(dialog.locator('tbody tr')).toHaveCount(3);
+  await page.keyboard.press('Delete');
+  await dialog.getByRole('button', { name: 'Use these 2 points' }).click();
+  await expect(dialog).toHaveCount(0);
+
+  const box = page.getByRole('textbox', { name: 'Data points' });
+  const rows = async () => (await box.inputValue()).split('\n').map((l) => l.split(', '));
+  const pixel = { x: 1 / 600, y: 10 ** (4 / 400) }; // what one pixel changes
+  const [first, second] = await rows();
+  const near = (read: string | undefined, value: number) => expect(Math.abs(Math.log(Number(read) / value))).toBeLessThan(2 * Math.log(pixel.y));
+  expect(Math.abs(Number(first![0]) - 1.2)).toBeLessThan(2 * pixel.x);
+  near(first![1], 1e-7);
+  expect(first!.slice(2)).toEqual(['-', '-']);
+  expect(Math.abs(Number(second![0]) - 1.5)).toBeLessThan(2 * pixel.x);
+  near(second![1], 1e-8);
+  near(second![2], 10 ** -8.2);
+  near(second![3], 10 ** -7.8);
+  await expect(page.getByLabel('x column')).toHaveValue('1000/T (1/K)');
+  await expect(page.getByLabel(/^y column/)).toHaveValue('the value');
+  await expect(page.getByLabel('Error bar columns')).toHaveValue('where the bar ends (bottom then top)');
+  await page.getByLabel('Unit of y', { exact: true }).fill('m^2/s');
+  await expect(page.getByText('2 rows of 4 numbers')).toBeVisible();
+  await expect(page.locator('.plot .own .marker')).toHaveCount(2);
+
+  // opened again, the figure is as it was left; ten pixels to the right with the keyboard
+  await open();
+  await expect(dialog.getByText('replaces the 2 rows')).toBeVisible();
+  await dialog.getByRole('button', { name: /^Select the point at 1\.5/ }).click();
+  await page.keyboard.press('Shift+ArrowRight');
+  await dialog.getByRole('button', { name: 'Use these 2 points' }).click();
+  expect(Number((await rows())[1]![0]) - Number(second![0])).toBeCloseTo(10 / 600, 3);
+
+  // and all of it reaches the form
+  await page.getByLabel('What the uncertainties are').selectOption('the paper does not say');
+  await next(page);
+  await next(page);
+  const href = await page.getByRole('link', { name: 'Open the filled form on GitHub' }).getAttribute('href');
+  expect(new URL(href!).searchParams.get('error_bars')).toBe('where the bar ends (bottom then top)');
+  expect(new URL(href!).searchParams.get('points')).toBe(await page.evaluate(() => JSON.parse(sessionStorage.getItem('htm-wizard')!).draft.points));
 });
 
 test('without scripts, the page points to the GitHub form', async ({ browser }) => {

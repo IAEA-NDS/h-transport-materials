@@ -41,13 +41,15 @@ function separatorOf(line: string): RegExp {
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 
 /** Reads a table of numbers. Lines starting with # are comments. A decimal
- * comma is read when the separator is not a comma. */
-export function readTable(text: string): Table {
+ * comma is read when the separator is not a comma. With `missing`, a dash
+ * after the second column is an error bar that is not there: NaN. */
+export function readTable(text: string, missing = false): Table {
   const lines = text.split(/\r?\n/);
   const first = lines.find((l) => l.trim() && !l.trim().startsWith('#')) ?? '';
   // the separator of the first data line: the header may differ (quoted names)
   const data = lines.filter((l) => l.trim() && !l.trim().startsWith('#'));
-  const sample = data.find((l) => l.split(separatorOf(l)).every((c) => NUMBER.test(c.trim().replace(',', '.')))) ?? first;
+  const none = (c: string, k: number) => missing && k > 1 && /^[-–−]$/.test(c.trim());
+  const sample = data.find((l) => l.split(separatorOf(l)).every((c, k) => none(c, k) || NUMBER.test(c.trim().replace(',', '.')))) ?? first;
   const separator = separatorOf(sample.trim());
   const decimalComma = !separator.test(',');
   const table: Table = { rows: [], skipped: [] };
@@ -57,12 +59,12 @@ export function readTable(text: string): Table {
     if (!line || line.startsWith('#')) continue;
     const cells = line.split(separator).map((c) => c.trim().replace(/^"(.*)"$/, '$1'));
     const numbers = cells.map((c) => (decimalComma ? c.replace(',', '.') : c));
-    if (!numbers.every((c) => NUMBER.test(c)) || (width && numbers.length !== width)) {
+    if (!numbers.every((c, k) => none(c, k) || NUMBER.test(c)) || (width && numbers.length !== width)) {
       table.skipped.push({ line: i + 1, text: raw });
       continue;
     }
     width ||= numbers.length;
-    table.rows.push(numbers.map(Number));
+    table.rows.push(numbers.map((c, k) => (none(c, k) ? NaN : Number(c))));
   }
   return table;
 }

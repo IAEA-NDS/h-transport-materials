@@ -102,9 +102,12 @@ valid answer):
 Write ``-`` where a point has no bar. The error bars are shown with the points
 and do not change the fit.
 
-`WebPlotDigitizer <https://automeris.io/WebPlotDigitizer>`_ reads points from
-the image of a figure: calibrate the axes, click the points, and export them
-as CSV.
+To read the points of a figure, use *Read them from a figure* in the wizard:
+paste a screenshot, click two places on each axis and give their values, then
+click the points and the ends of their error bars. The figure stays in the
+browser: say which one it is in *Points read from*. For a figure with many
+points or a curve, use `WebPlotDigitizer
+<https://automeris.io/WebPlotDigitizer>`_ and export them as CSV.
 
 When the paper gives both points and its own fit, give both. HTM fits the
 points as well and compares: the authors' fit is used unless the two differ by
