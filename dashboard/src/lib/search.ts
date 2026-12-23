@@ -191,13 +191,17 @@ export function search(all: Searchable[], question: string): Result[] {
       found.push({ item, best, score: asked.reduce((sum, word, k) => sum + worth(word, best[k]!), 0) });
     }
   }
+  /** Whether a word is the whole identifier of the record, with or without "htm:" */
+  const named = ({ entry: { id } }: Searchable) => asked.some((word) => [fold(id), fold(id.replace(/^htm:/, ''))].includes(word));
   const heading = ({ entry: e, property }: Searchable) => [e.label, property, e.material, e.record.isotope].join();
   const headings = new Map<string, number>();
   for (const { item } of found) headings.set(heading(item), (headings.get(heading(item)) ?? 0) + 1);
   return found
     .sort(
       (a, b) =>
-        // the records to use come first
+        // the record asked for by its identifier, even when it is deprecated
+        Number(named(b.item)) - Number(named(a.item)) ||
+        // then the records to use
         Number(!!a.item.entry.deprecated) - Number(!!b.item.entry.deprecated) ||
         b.score - a.score ||
         a.item.entry.label.localeCompare(b.item.entry.label) ||
