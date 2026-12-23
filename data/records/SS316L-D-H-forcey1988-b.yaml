@@ -46,8 +46,18 @@ note: >-
   Points digitised from the scanned figure, corrected for the slight rotation of the scan; the temperatures
   are the nominal 50 C steps (they fall within 6 K of the figure).
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - 'digitised from Fig. 5 (squares) of a scanned paper: check a few points'
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-23
+    pr: 426
+    commit: a99af8bc8e2b11d700050afcf990fc362cc1159f
+    note: 'Verified against the paper figures/equations. In this paper, there is an error (maybe a power
+      of ten ommission) in the solubilities reported in equations, so we keep the HTM refit.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'digitised from Fig. 5 (squares) of a scanned paper: check a few points'
