@@ -195,7 +195,7 @@
   </section>
 {/if}
 
-<section>
+<section data-tour="python">
   <div class="title">
     <h3>In Python</h3>
     {#if text}<button class="link" type="button" onclick={copy}>{#if copied}<Check />Copied{:else}<Copy />Copy{/if}</button>{/if}

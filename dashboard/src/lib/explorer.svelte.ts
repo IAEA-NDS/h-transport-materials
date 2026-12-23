@@ -4,6 +4,7 @@ import { entries as toEntries, type Entry } from './data/entries.ts';
 import { loadDatabase, loadMain } from './data/load.ts';
 import type { Property, SiteData } from './data/types.ts';
 import { everything, format, matches, parse, reveal, type Filters } from './filters.ts';
+import { STEPS, tourView } from './tour.ts';
 
 const STORED = 'htm-explorer';
 
@@ -16,11 +17,15 @@ export class Explorer {
   filters: Filters;
   /** set when the main branch could not be loaded */
   mainError = $state(false);
+  /** the step of the guided tour; null outside of it */
+  touring = $state<number | null>(null);
 
   #release: Entry[];
   #main: Entry[] | null;
   /** the colours given so far, kept when the records shown change */
   #slots = new Map<Colouring, Map<string, number>>();
+  /** the view the tour replaces, and its colours */
+  #before: { filters: Filters; slots: Map<Colouring, Map<string, number>> } | null = null;
 
   private constructor(site: SiteData, release: Entry[]) {
     this.site = site;
@@ -149,6 +154,22 @@ export class Explorer {
   }
   select(id: string | null) {
     this.filters.record = this.filters.record === id ? null : id;
+  }
+
+  // ---- the guided tour ----
+
+  /** Shows a step of the tour in place of the reader's view, which endTour gives back */
+  showStep(step: number) {
+    this.#before ??= { filters: $state.snapshot(this.filters) as Filters, slots: new Map(this.#slots) };
+    this.touring = step;
+    this.filters = tourView(STEPS[step]!, this.site.properties, this.#before.filters.main);
+  }
+  endTour() {
+    if (!this.#before) return;
+    this.#slots = this.#before.slots;
+    this.filters = this.#before.filters;
+    this.#before = null;
+    this.touring = null;
   }
 
   // ---- the latest release, or main ----

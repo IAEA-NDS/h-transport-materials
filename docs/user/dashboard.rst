@@ -8,6 +8,15 @@ is a website to browse, plot and download the records.
 
 The *Help* page of the website answers the most frequent questions.
 
+Guided tour
+-----------
+
+*Take the tour*, at the top of the page, explains the explorer step by step, on the
+example of the diffusivity of hydrogen in tungsten: reading the plot, opening a
+record, loading it in Python, downloading the data and contributing. The view the reader had
+comes back at the end. The first visits show an invitation, until it is closed
+or the tour is taken; an address that describes a view never shows it.
+
 Choosing what to look at
 ------------------------
 
@@ -172,6 +181,8 @@ default value.
      - ``yes`` shows the spread
    * - ``db``
      - ``main`` shows the state of the ``main`` branch
+   * - ``tour``
+     - ``yes`` starts the guided tour. It then leaves the address
 
 Ending the address with ``#`` and the identifier of a record opens that record,
 for example ``#htm:W-D-H-frauenfelder1969``.
