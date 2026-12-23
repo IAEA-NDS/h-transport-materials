@@ -2,25 +2,54 @@ id: htm:CuCrZr-Kr-D-anderl1999
 property: recombination_coeff
 material: cucrzr
 isotope: D
-method: unknown
+method: ion-implantation
+sample:
+  form: >-
+    AMPCOLOY 972 bar stock (98.7% Cu, 1.1% Cr, 0.1% Zr), disc 2.54 cm in diameter and 0.064 cm
+    thick, mechanically polished to a mirror finish
 source:
   doi: 10.1016/S0022-3115(98)00878-2
-  location: null
+  location: p. 764, Fig. 4 (filled circles, CuCrZr (TMAP4))
 reported:
-  form: arrhenius
-  pre_exp:
-    value: 2.9e-14
+  form: points
+  file: CuCrZr-Kr-D-anderl1999.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
     unit: meter**4 * second**-1 * particle**-1
-  act_energy:
-    value: 1.92
-    unit: eV * particle**-1
-  range:
-    value:
-    - 700.0
-    - 800.0
-    unit: K
+    scale: log10
+  digitised_from: Fig. 4 (filled circles, CuCrZr (TMAP4))
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 2.9e-14
+      unit: meter**4 * second**-1 * particle**-1
+    act_energy:
+      value: 1.92
+      unit: eV * particle**-1
+    range:
+      value:
+      - 700.0
+      - 800.0
+      unit: K
+    location: p. 764
+note: >-
+  Ion-driven permeation: 3 keV D3+ beam, 5e19 to 7e19 D/m2/s. Recombination coefficient of the
+  upstream surface, first estimated with Eq. 3, then adjusted with TMAP4 simulations to match the
+  steady-state permeation (filled symbols of Fig. 4). The paper gives the coefficient in m4/s
+  without saying what is counted. Its Eq. 3 corresponds to a re-emitted flux of atoms Jr = 2 Kr c2,
+  so Kr counts the molecules formed; the coefficients assumed for the Cu/Be samples are likewise in
+  molecule m4/atom2/s. For a flux written J = Kr c2 in atoms, Kr is twice this value. The range is
+  the one of the abstract (700 to 800 K); the experiments on CuCrZr were done from 700 to 780 K
+  (section 3).
 curation:
   status: draft
   flags:
   - 'migrated automatically: check the values, method and location against the paper'
+  - 'digitised from Fig. 4 (filled circles, CuCrZr (TMAP4)): check a few points'
   migrated_from: h_transport_materials/property_database/cucrzr/cucrzr.py:107
