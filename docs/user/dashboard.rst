@@ -29,6 +29,10 @@ Materials
 Publication year
     The first and the last year, both included. Either can be left empty.
 
+Show deprecated
+    Adds the records that should not be used any more (see :doc:`records`). It
+    appears when the other choices include such records.
+
 The plot shows each record over the temperature range of its source, with the
 experimental points where the record has some. The horizontal axis can be the
 temperature or 1000/T. The line style gives the isotope, and *Colour by*
@@ -65,6 +69,38 @@ opens the record in the explorer.
 The search is made in the database shown: the latest release, or ``main`` after
 *Show main*.
 
+Your own data
+-------------
+
+*Add your data*, under the plot, draws a reader's points over the records: a
+table of temperatures and values, pasted or read from a file (CSV, TSV, text).
+The dialog asks for the unit of each column (K, °C or 1000/T; the unit of the
+plot or another one, converted with the factors of the Python package) and
+says how many lines it left out. The data stays in the browser tab: it is not
+sent, nor written in the address of the view.
+
+*Sample data* fills the table with invented points, for a demonstration:
+random values around the mean law of the records shown, at random
+temperatures in the middle 60% of their range (in 1/T). *Arrhenius fit* draws a fit of each dataset and
+gives its pre-exponential factor and activation energy: the same fit as HTM's
+fit of a record's points, a least-squares line of ln(value) against 1/T with
+equal weights.
+
+Downloading the records shown
+-----------------------------
+
+*Download these records*, above the table, saves the records the explorer
+shows, with every filter applied:
+
+* as JSON: the format of the whole database (``htm-data.json``) with only these
+  records, their sources and their materials, and a ``selection`` entry giving
+  the address of the view and the database version. ``htm.load(path)`` reads
+  it;
+* as CSV: one row per record (identifier, material, isotope, source, DOI, the
+  law in SI units, its temperature range, the form the paper gives and the
+  address of the record page). Lines starting with ``#`` say where the records
+  come from. The data points are only in the JSON file.
+
 One record
 ----------
 
@@ -75,7 +111,13 @@ choices and the open questions. From there:
 * the DOI leads to the paper;
 * *Record page* opens the permanent page of the record, which can be cited or
   linked, and offers the record as a JSON file;
-* the Python lines to get the same property with the package can be copied;
+* *In Python* gives the lines that load the record, in three tabs: with the
+  package (``htm.get``), with the standard library alone (reading the JSON of
+  the website), and as the parameters of FESTIM 2. For recombination and
+  dissociation coefficients, check in the source whether the coefficient gives
+  the flux of atoms or of molecules: FESTIM counts the flux of atoms as twice
+  the reaction rate. A permeability is not a parameter of FESTIM, which takes a
+  diffusivity and a solubility;
 * *Propose a change* opens a form to correct the record (see
   :ref:`contributing`).
 
@@ -132,6 +174,8 @@ default value.
      - ``yes`` shows the mean
    * - ``spread``
      - ``yes`` shows the spread
+   * - ``deprecated``
+     - ``yes`` shows the deprecated records too
    * - ``db``
      - ``main`` shows the state of the ``main`` branch
 
@@ -150,7 +194,8 @@ Statistics
 The *Statistics* page counts what the database holds: records, materials,
 papers and records with data points; records per property, per kind of
 material and per isotope; papers per publication year (or decade) and per
-journal; and the size of the database at each release.
+journal; the records of each material and property, as a table; and the size
+of the database at each release.
 
 It has the same filters as the explorer, except that the property can be left
 open, and they apply to every chart but the size per release. *Split the
@@ -161,6 +206,13 @@ them. A paper that covers several of them counts once in each.
 The charts of years and journals count papers, each once; the others count
 records. Reports, theses, and books and chapters are counted by kind rather
 than by title.
+
+*Records per material and property* is a table with one row per material of
+the kind chosen in its menu (or of every kind), and one column per property, or per property and isotope. A
+cell gives the number of records, shaded by steps (1, 2 to 3, 4 to 7, 8 to 15,
+16 or more), and opens them in the explorer; an empty cell is a material and
+property the database has no record of. The filters apply to it, except the
+property.
 
 Its address follows the same rules as that of the explorer, for example the
 papers per decade on tritium in tungsten and nickel::
@@ -183,6 +235,9 @@ It reads ``property`` (all by default), ``material``, ``isotope``, ``year`` and
        charts of papers. Without any material chosen, the eight with most
        records in the whole database, and the others together. A series is
        kept while the other filters change, even when it counts nothing
+   * - ``coverage``
+     - ``isotope``: a column per property and isotope in the table of records
+       per material and property, rather than per property
 
 *Show these records in the explorer* opens the explorer on the same records
 when one property is chosen.
@@ -196,7 +251,29 @@ fixed addresses: see :doc:`data_access`.
 Adding or correcting a record
 -----------------------------
 
-*Contribute a record*, at the top of the page, opens a form for a new record,
-filled in with the property and the material being looked at. *Propose a
+*Contribute a record*, at the top of the page, opens a wizard for a new
+record (``contribute/``): the paper (its DOI, looked up at Crossref from the
+reader's browser, and the records HTM already has from it), what it measures,
+its values as printed, with a preview over the records of the same property
+and material, then the sample and notes. It ends by opening the new-record
+issue form on GitHub, filled in. *Add a missing paper* in the explorer, *Add a
+record from this paper* on a record and the empty cells of the table of
+records per material and property open it with what they know, through these
+parameters of its address:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Parameter
+     - Values
+   * - ``doi``
+     - the DOI of the paper
+   * - ``property``, ``law``, ``material``, ``isotope``
+     - as in the explorer, one value each
+   * - ``method``
+     - a method of the form, e.g. ``tds``
+
+What is typed stays in the browser tab until the form is opened. *Propose a
 change*, on an open record, opens the form to correct that record. Both
 require a GitHub account: see :ref:`contributing`.

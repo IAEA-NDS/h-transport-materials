@@ -2,25 +2,58 @@ id: htm:SS316L-D-H-forcey1988
 property: diffusivity
 material: 316l_steel
 isotope: H
-method: unknown
+method: time-lag
+sample:
+  form: commercial 316L (RDM Metals), 1.59 mm sheet, fully heat-treated; discs 48 mm in diameter
 source:
   doi: 10.1016/0022-3115(88)90038-4
-  location: null
+  location: Eq. 12, Fig. 5 (crosses)
 reported:
-  form: arrhenius
-  pre_exp:
-    value: 3.82e-07
-    unit: m**2 * s**-1
-  act_energy:
-    value: 45500.0
-    unit: J * mol**-1
-  range:
-    value:
-    - 250.0
-    - 600.0
+  form: points
+  file: SS316L-D-H-forcey1988.csv
+  x:
+    column: 0
+    quantity: temperature
     unit: degC
+  y:
+    column: 1
+    quantity: value
+    unit: m**2 * s**-1
+    scale: log10
+  digitised_from: Fig. 5 (crosses)
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 3.82e-07
+      unit: m**2 * s**-1
+    act_energy:
+      value: 45500
+      unit: J * mol**-1
+    range:
+      value:
+      - 250
+      - 600
+      unit: degC
+    location: Eq. 12
+note: >-
+  commercial 316L austenitic steel. Gas permeation through discs sealed with gold O-rings, H2 from a titanium
+  hydride store upstream (1.33e2 to 1e5 Pa for 316L, 2.7e2 to 1e5 Pa for 1.4914), pressure rise in a 1.5e-4
+  m3 downstream volume; every 50 C from 250 to 600 C. Permeability from the steady state, diffusivity
+  from the time lag (Eq. 7, t = d2/6D), Sieverts' constant K = permeability / diffusivity. Points digitised
+  from the scanned figure, corrected for the slight rotation of the scan; the temperatures are the nominal
+  50 C steps (they fall within 6 K of the figure).
 curation:
-  status: draft
-  flags:
-  - 'migrated automatically: check the values, method and location against the paper'
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-23
+    pr: 426
+    commit: a99af8bc8e2b11d700050afcf990fc362cc1159f
+    note: 'Verified against the paper figures/equations. In this paper, there is an error (maybe a power
+      of ten ommission) in the solubilities reported in equations, so we keep the HTM refit.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'migrated automatically: check the values, method and location against the paper'
   migrated_from: h_transport_materials/property_database/steel_316L/steel_316L.py:257

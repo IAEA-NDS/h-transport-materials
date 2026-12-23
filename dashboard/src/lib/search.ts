@@ -160,6 +160,7 @@ export function searchable(entries: Entry[], materials: Material[], site: SiteDa
     add('Sample', 2, r.sample?.form, r.sample?.surface, r.sample?.purity);
     add('Note', 1, r.note);
     add('Open question', 1, ...(r.curation.flags ?? []));
+    add('Deprecated', 1, entry.deprecated && 'deprecated', entry.deprecated?.reason);
     add('Correction', 1, ...(r.curation.errata ?? []));
     for (const check of r.curation.verifications ?? []) add('Check against the paper', 1, check.note);
     const steps = [...(r.transformations ?? []), ...(r.htm_assumptions ?? [])].map((s) => s.rationale);
@@ -190,12 +191,18 @@ export function search(all: Searchable[], question: string): Result[] {
       found.push({ item, best, score: asked.reduce((sum, word, k) => sum + worth(word, best[k]!), 0) });
     }
   }
+  /** Whether a word is the whole identifier of the record, with or without "htm:" */
+  const named = ({ entry: { id } }: Searchable) => asked.some((word) => [fold(id), fold(id.replace(/^htm:/, ''))].includes(word));
   const heading = ({ entry: e, property }: Searchable) => [e.label, property, e.material, e.record.isotope].join();
   const headings = new Map<string, number>();
   for (const { item } of found) headings.set(heading(item), (headings.get(heading(item)) ?? 0) + 1);
   return found
     .sort(
       (a, b) =>
+        // the record asked for by its identifier, even when it is deprecated
+        Number(named(b.item)) - Number(named(a.item)) ||
+        // then the records to use
+        Number(!!a.item.entry.deprecated) - Number(!!b.item.entry.deprecated) ||
         b.score - a.score ||
         a.item.entry.label.localeCompare(b.item.entry.label) ||
         a.item.entry.id.localeCompare(b.item.entry.id)

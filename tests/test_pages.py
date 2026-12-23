@@ -134,12 +134,24 @@ def test_dashboard_data_agrees_with_the_database_shown(site):
     assert list(sizes.items()) == [("2026.1", 3), ("2026.2", 4), ("2026.10", 5)]
 
 
+def test_deprecated_records_are_counted_apart(pages_build):
+    record = lambda i, **curation: {  # noqa: E731
+        "id": i, "material": i, "source": {"key": i}, "property": "diffusivity", "normalized": {},
+        "curation": {"status": "draft", **curation},
+    }
+    db = {"records": [record("a"), record("b", deprecated=None), record("c", deprecated={"reason": "x"})]}
+    counts = pages_build.counts(db)
+    assert (counts["records"], counts["deprecated"], counts["materials"], counts["sources"]) == (2, 1, 2, 2)
+
+
 def test_dashboard_data_counts_main(site):
     """The statistics page ends the size per version with main, not released"""
     dev = json.loads((site / "data" / "dev" / "htm-data.json").read_text(encoding="utf-8"))
     main = _dashboard(site)["dev"]["counts"]
-    assert main["records"] == len(dev["records"]) > 5
-    assert main["sources"] == len({r["source"]["key"] for r in dev["records"]})
+    in_use = [r for r in dev["records"] if not r["curation"].get("deprecated")]
+    assert main["records"] == len(in_use) > 5
+    assert main["deprecated"] == len(dev["records"]) - len(in_use)
+    assert main["sources"] == len({r["source"]["key"] for r in in_use})
 
 
 def test_dashboard_data_without_a_release(dev_site):
@@ -160,6 +172,20 @@ def test_dashboard_data_covers_every_record(pages_build, dev_site):
         assert (r["property"], r["law"]) in units
         assert data["materials"][r["material"]]["group"] in data["material_groups"]
         assert texts[r["id"]]["change"]["record"] == r["id"]
+
+
+def test_input_units_start_with_the_unit_of_the_plot(pages_build, dev_site):
+    """A reader's data is drawn after multiplying by the factor pint gives"""
+    data = _dashboard(dev_site)
+    for p in data["properties"]:
+        for law in p["laws"]:
+            first, *others = law["input_units"]
+            assert first == {"label": law["unit"], "factor": 1}
+            assert all(u["factor"] > 0 and u["factor"] != 1 for u in others)
+    sieverts = next(law for p in data["properties"] if p["id"] == "solubility" for law in p["laws"] if law["id"] == "sieverts")
+    factors = {u["label"]: u["factor"] for u in sieverts["input_units"]}
+    assert factors["mol m⁻³ Pa⁻⁰·⁵"] == pytest.approx(6.02214076e23)
+    assert factors["mol m⁻³ MPa⁻⁰·⁵"] == pytest.approx(6.02214076e20)
 
 
 def test_material_names_are_for_existing_materials(pages_build, dev_site):
@@ -190,3 +216,57 @@ def test_only_releases_in_the_releases_folder(pages_build, tmp_path):
 def test_no_release_yet(pages_build, tmp_path):
     assert pages_build.add_releases(tmp_path, None) == ([], None)
     assert json.loads((tmp_path / "data" / "versions.json").read_text(encoding="utf-8")) == {"latest": None, "versions": []}
+
+
+def test_the_wizard_fills_the_new_record_form(pages_build, dev_site):
+    """data/contribute.json holds the fields of the form the bot reads, with their options"""
+    from h_transport_materials.records import contribute
+
+    data = _strict((dev_site / "data" / "contribute.json").read_text(encoding="utf-8"))
+    form = contribute.new_record_form(contribute._materials(pages_build.build.DATA_DIR))
+    ids = [item["id"] for item in form["body"] if "id" in item]
+    assert list(data["fields"]) == ids
+    assert data["template"] == "wizard-record.yml"
+    assert data["fields"]["property"]["options"] == list(contribute.PROPERTIES)
+    assert data["fields"]["form"]["options"] == list(contribute.FORMS)
+    assert contribute.OTHER_MATERIAL in data["fields"]["material"]["options"]
+
+
+def test_the_units_of_the_wizard_build_to_its_factors(pages_build):
+    """A law typed in each unit the wizard offers builds, through the bot's reading
+    and the build, to the value its preview draws"""
+    from h_transport_materials.records import build, contribute, models, units
+
+    data_dir = build.DATA_DIR
+    materials = contribute._materials(data_dir)
+    elements = models.ElementTable(**build._load_yaml(data_dir / "elements.yaml"))
+    energies = {u["label"]: u["factor"] for u in pages_build.wizard_energy_units()}
+
+    def as_read(label, target):
+        return contribute.per_particle(contribute.parse_unit(label)[0], target)
+    codes = {
+        "diffusivity": "D", "solubility": "S", "permeability": "P", "recombination_coeff": "Kr", "dissociation_coeff": "Kd",
+    }
+    for (prop, law), _ in pages_build.WIZARD_UNITS.items():
+        target = units.NORMALIZED_UNITS[(prop, law)]
+        for u in pages_build.wizard_units(prop, law):
+            for energy, eV in energies.items():
+                record = {
+                    "id": f"htm:W-{codes[prop]}-H-wizard2026",
+                    "property": prop,
+                    "material": "tungsten",
+                    "isotope": "H",
+                    "method": "unknown",
+                    "source": {"doi": "10.1116/1.1492699"},
+                    "reported": {
+                        "form": "arrhenius",
+                        "pre_exp": {"value": 2.0, "unit": as_read(u["label"], target)},
+                        "act_energy": {"value": 3.0, "unit": as_read(energy, units.ENERGY_UNIT)},
+                    },
+                    "curation": {"status": "draft"},
+                }
+                if law:
+                    record["law"] = law
+                built = build.build_record(models.Record(**record), data_dir / "records", materials, elements)["normalized"]
+                assert built["pre_exp"]["value"] == pytest.approx(2.0 * u["factor"]), (prop, law, u["label"])
+                assert built["act_energy"]["value"] == pytest.approx(3.0 * eV), energy

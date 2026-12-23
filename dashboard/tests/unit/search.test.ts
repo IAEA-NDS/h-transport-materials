@@ -16,6 +16,8 @@ const found = (pieces: Piece[]) => pieces.filter(([, hit]) => hit).map(([text]) 
 
 test('every record is found by its identifier, first', () => {
   for (const r of db.records) expect(ids(r.id)[0], r.id).toBe(r.id);
+  // also without "htm:", and when it is deprecated and its replacement names it
+  for (const r of db.records) expect(ids(r.id.replace('htm:', ''))[0], r.id).toBe(r.id);
 });
 
 test('a DOI is found, also as a link', () => {
@@ -43,7 +45,8 @@ test('every word has to be found, in any order', () => {
 
 test('a symbol is a whole word, and its material comes first', () => {
   for (const [symbol, material] of [['W', 'tungsten'], ['Be', 'beryllium'], ['V', 'vanadium'], ['C', 'graphite']]) {
-    const n = db.records.filter((r) => r.material === material).length;
+    // the deprecated records come after all the others
+    const n = db.records.filter((r) => r.material === material && !r.curation.deprecated).length;
     const first = search(all, symbol!).slice(0, n);
     expect(new Set(first.map((r) => r.entry.record.material)), symbol).toEqual(new Set([material]));
   }

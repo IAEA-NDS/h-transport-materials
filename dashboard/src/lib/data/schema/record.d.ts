@@ -312,6 +312,10 @@ export interface Curation {
   flags?: string[];
   errata?: string[];
   /**
+   * set when the record should not be used; its status and verifications stay as they are
+   */
+  deprecated?: Deprecation | null;
+  /**
    * file:line of the property_database entry it was migrated from
    */
   migrated_from?: string | null;
@@ -341,4 +345,19 @@ export interface Verification {
    * the flags open when it was verified
    */
   resolved_flags?: string[];
+}
+/**
+ * Why a record should not be used any more. Ids are permanent, so it stays
+ * in the database: it is only left out of what is shown by default
+ */
+export interface Deprecation {
+  /**
+   * why the record should not be used: wrong, not the property it claims, a duplicate, replaced
+   */
+  reason: string;
+  date: string;
+  /**
+   * id of the record to use instead
+   */
+  replaced_by?: string | null;
 }

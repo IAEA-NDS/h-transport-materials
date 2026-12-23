@@ -18,6 +18,8 @@
     type StatisticsFilters
   } from '#lib/statistics.ts';
   import BarChart from '#lib/components/BarChart.svelte';
+  import CoverageMap from '#lib/components/CoverageMap.svelte';
+  import X from '@lucide/svelte/icons/x';
   import HelpLink from '#lib/components/HelpLink.svelte';
   import MaterialMenu from '#lib/components/MaterialMenu.svelte';
   import Panel from '#lib/components/Panel.svelte';
@@ -189,7 +191,7 @@
         <div class="chosen">
           {#each filters.materials as id (id)}
             {@const name = site.materials[id]?.name ?? id}
-            <button class="chip" type="button" onclick={() => toggleMaterial(id)} aria-label="Remove {name}">{name} <span class="quiet">×</span></button>
+            <button class="chip" type="button" onclick={() => toggleMaterial(id)} aria-label="Remove {name}">{name} <X class="quiet" size={14} /></button>
           {/each}
           {#if chosen}
             <button class="link" type="button" onclick={() => (filters = { ...nothingChosen(), main: filters.main, decades: filters.decades, split: filters.split })}>Count everything</button>
@@ -256,6 +258,19 @@
   <section>
     <h2>Papers per journal</h2>
     <BarChart bars={stats.venues} axis="Journal or kind of source" horizontal />
+  </section>
+
+  <section>
+    <div class="heading">
+      <h2 id="coverage">Records per material and property</h2>
+      {#if site}
+        <div class="switch" role="group" aria-label="Columns">
+          <button type="button" aria-pressed={!filters.coverIsotopes} onclick={() => (filters.coverIsotopes = false)}>Per property</button>
+          <button type="button" aria-pressed={filters.coverIsotopes} onclick={() => (filters.coverIsotopes = true)}>Per property and isotope</button>
+        </div>
+      {/if}
+    </div>
+    <CoverageMap coverage={stats.coverage} properties={site?.properties ?? data.properties} filters={site ? filters : null} />
   </section>
 
   <section>

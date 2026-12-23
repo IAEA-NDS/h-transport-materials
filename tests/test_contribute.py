@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from h_transport_materials.records import build, contribute, report
+from h_transport_materials.records import units, build, contribute, report
 from h_transport_materials.records.contribute import ContributionError
 
 HERE = Path(__file__).parent
@@ -77,6 +77,24 @@ def _record(contribution):
 def test_issue_forms_are_up_to_date(name, kind):
     """Regenerate them with `htm contribute form` after changing contribute.py or data/materials"""
     assert (FORMS / name).read_text(encoding="utf-8") == contribute.form_yaml(kind)
+
+
+def test_the_wizard_form_is_read_as_the_new_record_form(data):
+    """The website fills wizard-record.yml, whose dropdowns are text fields: same
+    ids, same labels, same label of the issue, and an issue from it builds"""
+    materials = contribute._materials(data)
+    new, wizard = contribute.new_record_form(materials), contribute.wizard_record_form(materials)
+    fields_of = lambda form: [(i["id"], i["attributes"]["label"]) for i in form["body"] if "id" in i]  # noqa: E731
+    assert fields_of(wizard) == fields_of(new)
+    assert wizard["labels"] == new["labels"] == ["new-record"]
+    assert not [i for i in wizard["body"] if i["type"] == "dropdown"]
+    body = contribute.render_issue_body(wizard, FRAUENFELDER)
+    from_form = contribute.render_issue_body(new, FRAUENFELDER)
+    assert contribute.parse_issue_body(body, new) == contribute.parse_issue_body(from_form, new)
+    issue = {"number": 7, "body": body, "labels": [{"name": "new-record"}], "user": {"login": "janedoe"}}
+    result = contribute.from_issue(issue, data, dry_run=True, fetch=fetch)
+    assert result["ok"], result["comment"]
+    assert result["record_id"] == "htm:W-D-H-doe2025"
 
 
 def test_form_lists_every_material():
@@ -192,6 +210,41 @@ def test_new_arrhenius_record(data):
     assert rec["curation"]["contributed_by"] == ["https://orcid.org/0000-0002-1825-0097"]
     assert "issue #42" in rec["curation"]["flags"][0]
     assert "0.3903 eV" in c.summary  # same as Frauenfelder 1969: 9000 cal/mol
+
+
+@pytest.mark.parametrize(
+    "prop, law, unit, energy, expected",
+    [
+        ("Diffusivity", None, "m^2/s", "eV", ("m^2/s", None, "eV/particle", "eV")),
+        ("Recombination coefficient", None, "m^4/s", "eV", ("m^4/s/particle", "m^4/s", "eV/particle", "eV")),
+        (
+            "Solubility", "Sieverts' law (pressure^0.5)", "m^-3 Pa^-0.5", "kJ/mol",
+            ("m^-3 Pa^-0.5*particle", "m^-3 Pa^-0.5", "kJ/mol", None),
+        ),
+        ("Dissociation coefficient", None, "m⁻² s⁻¹ Pa⁻¹", "K", ("m^-2 s^-1 Pa^-1*particle", "m⁻² s⁻¹ Pa⁻¹", "K", None)),
+    ],
+)
+def test_units_that_count_without_saying_what_count_particles(data, prop, law, unit, energy, expected):
+    """eV, m^4/s or m^-3 Pa^-0.5, as the form suggests and papers print them, build"""
+    fields = {
+        **FRAUENFELDER,
+        "property": prop,
+        "law": law or "Not applicable (diffusivity and surface coefficients)",
+        "pre_exp_unit": unit,
+        "act_energy": "0.4",
+        "act_energy_unit": energy,
+    }
+    c = contribute.new_record(fields, data, fetch=fetch)  # builds, or raises
+    rep = _record(c)["reported"]
+    assert (rep["pre_exp"]["unit"], rep["pre_exp"].get("unit_as_printed")) == expected[:2]
+    assert (rep["act_energy"]["unit"], rep["act_energy"].get("unit_as_printed")) == expected[2:]
+
+
+def test_per_particle_leaves_other_units():
+    target = units.NORMALIZED_UNITS[("solubility", "sieverts")]
+    assert contribute.per_particle("mol/m^3/Pa^0.5", target) == "mol/m^3/Pa^0.5"
+    assert contribute.per_particle("m^2/s", target) == "m^2/s"  # wrong, and said so by the build
+    assert contribute.per_particle("K", units.ENERGY_UNIT) == "K"
 
 
 def test_written_record_builds_and_loads(data):
@@ -444,6 +497,16 @@ def test_prefilled_change_form_changes_nothing(data, built, record_id):
         contribute.change_record(fields, data, author="x", issue=1)
 
 
+def test_the_change_form_shows_what_the_explorer_prefills(built):
+    """GitHub does not prefill dropdowns from the address: each dropdown the explorer
+    prefills must show that option by default"""
+    fields = contribute.prefill_change(built["htm:W-D-H-frauenfelder1969"])
+    for item in contribute.change_record_form()["body"]:
+        if item["type"] == "dropdown" and item["id"] in fields:
+            a = item["attributes"]
+            assert a["options"][a["default"]] == fields[item["id"]]
+
+
 def test_prefill_survives_the_issue_body(built):
     """Prefilled values go through GitHub's markdown and come back the same"""
     fields = contribute.prefill_change(built["htm:Li50Pb50-S-H-schumacher1990"])
@@ -599,6 +662,66 @@ def test_a_flag_makes_a_verified_record_a_draft_again(data):
     assert curation["status"] == "draft"
     assert curation["flags"] == ["issue #11: Is it 1100 K?"]
     assert len(curation["verifications"]) == 1
+
+
+DEPRECATE = {"record": "W-D-H-frauenfelder1969", "kind": "Propose to deprecate it", "reason": "Not a  bulk\n value"}
+
+
+def test_deprecate(data):
+    path = data / "records" / "W-D-H-frauenfelder1969.yaml"
+    original = yaml.safe_load(path.read_text(encoding="utf-8"))
+    before = build.build(data)
+    fields = {**DEPRECATE, "replaced_by": "`W-D-H-esteban2001`"}
+    c = contribute.change_record(fields, data, author="jane", issue=12)
+    assert c.title == "Deprecate htm:W-D-H-frauenfelder1969 (issue #12)"
+    rec = _record(c)
+    deprecated = rec["curation"].pop("deprecated")
+    assert deprecated.pop("date")
+    assert deprecated == {"reason": "Not a bulk value", "replaced_by": "htm:W-D-H-esteban2001"}
+    assert rec == original  # nothing else changes: values, status, flags, contributors
+    c.write(data)
+    text = report.report_markdown(before, build.build(data))
+    assert "`htm:W-D-H-frauenfelder1969`: Not a bulk value" in text
+    assert "use `htm:W-D-H-esteban2001` instead" in text
+    with pytest.raises(ContributionError, match="already deprecated"):
+        contribute.change_record(DEPRECATE, data)
+    with pytest.raises(ContributionError, match="is deprecated too"):
+        contribute.change_record(
+            {**DEPRECATE, "record": "W-D-H-esteban2001", "replaced_by": "W-D-H-frauenfelder1969"}, data
+        )
+
+
+def test_a_verified_record_stays_verified_when_deprecated(data):
+    path = data / "records" / "W-D-H-frauenfelder1969.yaml"
+    content = yaml.safe_load(path.read_text(encoding="utf-8"))
+    content["curation"] = {"status": "verified", "verifications": [{"by": "github:jane", "date": "2026-12-16"}]}
+    path.write_text(yaml.safe_dump(content, sort_keys=False), encoding="utf-8")
+    assert _record(contribute.change_record(DEPRECATE, data))["curation"]["status"] == "verified"
+
+
+@pytest.mark.parametrize(
+    "extra,message",
+    [
+        ({"replaced_by": "W-D-H-nobody2000"}, "Record to use instead.*there is no record"),
+        ({"replaced_by": "W-D-H-frauenfelder1969"}, "cannot replace itself"),
+        ({"kind": "Change the values", "replaced_by": "W-D-H-esteban2001"}, "only for a record to deprecate"),
+    ],
+)
+def test_wrong_deprecations(data, extra, message):
+    with pytest.raises(ContributionError, match=message):
+        contribute.change_record({**DEPRECATE, **extra}, data)
+
+
+def test_deprecating_an_input_of_another_record_needs_a_maintainer(data):
+    law = {"property": "permeability", "law": "sieverts", "material": "tungsten", "isotope": "H", "method": "unknown"}
+    rep = {"form": "derived", "origin": "htm", "rationale": "test",
+           "factors": [{"record": f"htm:W-{p}-H-esteban2001", "power": 1} for p in "DS"]}
+    source = yaml.safe_load((data / "records" / "W-D-H-esteban2001.yaml").read_text(encoding="utf-8"))["source"]
+    content = {"id": "htm:W-P-H-esteban2001-z", **law, "source": source, "reported": rep, "curation": {"status": "draft"}}
+    (data / "records" / "W-P-H-esteban2001-z.yaml").write_text(yaml.safe_dump(content), encoding="utf-8")
+    with pytest.raises(ContributionError, match="computed from deprecated") as e:
+        contribute.change_record({**DEPRECATE, "record": "W-D-H-esteban2001"}, data)
+    assert e.value.maintainer
 
 
 def test_change_unknown_record(data):

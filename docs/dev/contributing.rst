@@ -15,11 +15,11 @@ Add a record
 A record is one property of one isotope in one material, from one published
 source (see :ref:`records`).
 
-#. Open the `new record form
-   <https://github.com/IAEA-NDS/h-transport-materials/issues/new?template=new-record.yml>`_.
-   The *Contribute a record* button of the :ref:`database explorer <dashboard>`
-   opens the same form, already filled in with the property and the material
-   on screen.
+#. Choose *Contribute a record* on the :ref:`database explorer <dashboard>`:
+   a wizard asks for the paper and its values step by step, shows them over
+   the records HTM has, then opens the `new record form
+   <https://github.com/IAEA-NDS/h-transport-materials/issues/new?template=new-record.yml>`_
+   filled in. The form can also be filled in directly.
 
 #. Fill in what the paper gives:
 
@@ -120,7 +120,8 @@ form
 with the record and its current values. Fill in only what is wrong (an empty
 field keeps the current value) and say where in the paper the right value is.
 To report a doubt without proposing a value, choose *Only flag it for a
-verifier*.
+verifier*. When the record should not be used at all, choose *Propose to
+deprecate it*, and give the record that replaces it if there is one.
 
 The bot opens a pull request as for a new record, and the report shows by how
 much the normalised values change.

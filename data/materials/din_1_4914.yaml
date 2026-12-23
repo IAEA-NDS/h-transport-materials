@@ -1,0 +1,10 @@
+id: din_1_4914
+code: DIN14914
+name: din_1_4914
+families:
+- steel
+- alloy
+- metal
+note: >-
+  DIN 1.4914 (X18CrMoVNb12-1), a 10-12Cr martensitic steel with Mo, V and Nb, not a reduced activation
+  steel. MANET (MArtensitic for NET), the modified 1.4914 of the Next European Torus, is a variant of it.

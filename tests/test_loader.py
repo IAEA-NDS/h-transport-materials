@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import textwrap
+import warnings
 from pathlib import Path
 
 import pytest
@@ -27,7 +28,7 @@ def compiled(tmp_path_factory):
 
 
 def test_load_and_get(compiled):
-    group = htm.load(compiled)
+    group = htm.load(compiled, include_deprecated=True)
     assert isinstance(group, htm.PropertiesGroup)
     assert len(group) == len(json.loads(compiled.read_text(encoding="utf-8"))["records"])
 
@@ -35,6 +36,29 @@ def test_load_and_get(compiled):
     assert isinstance(D, htm.Diffusivity)
     assert D.record["reported"]["pre_exp"] == {"value": 4.1e-3, "unit": "cm^2/s", "unit_as_printed": None}
     assert D.material == htm.TUNGSTEN
+
+
+def test_deprecated_records(compiled, tmp_path):
+    """Left out of the database, still found by their id, with a warning"""
+    db = json.loads(compiled.read_text(encoding="utf-8"))
+    db["records"] = [r for r in db["records"] if r["id"].startswith("htm:W-D-")]
+    old, new = "htm:W-D-H-frauenfelder1969", "htm:W-D-H-esteban2001"
+    record = next(r for r in db["records"] if r["id"] == old)
+    record["curation"]["deprecated"] = {"reason": "a test", "date": "2026-12-23", "replaced_by": new}
+    # as in the files compiled before the record format 0.5.0
+    del next(r for r in db["records"] if r["id"] == new)["curation"]["deprecated"]
+    path = tmp_path / "htm-data.json"
+    path.write_text(json.dumps(db), encoding="utf-8")
+
+    ids = {p.record_id for p in htm.load(path)}
+    every = {p.record_id for p in htm.load(path, include_deprecated=True)}
+    assert every - ids == {old}
+    with pytest.warns(UserWarning, match=f"{old} is deprecated: a test .use {new} instead") as caught:
+        assert htm.get(old, path).record_id == old
+    assert caught[0].filename == __file__
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        htm.get(new, path)
 
 
 def test_unknown_id(compiled):

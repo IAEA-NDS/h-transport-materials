@@ -50,6 +50,21 @@ EXPECTED_DIFFERENCES = {
     # HTM now refits the Table 2 points (m2/s, 25-40 degC): 1.05e-5 m2/s, 24.4 kJ/mol,
     # 1.5e4 to 1.7e4 times the old value
     "htm:Fe-D-H-addach2005": {"range": True, "value_ratio": (1.5e4, 1.7e4)},
+    # the printed law is in log10, the current entry read it in ln: 1.4e4 to 3.2e4 times
+    # too high; the range is 400-900 degC (Fig. 2), not 400-900 K
+    "htm:Be-D-T-jones1967": {"range": True, "value_ratio": (3.0e-5, 7.1e-5)},
+    # issue #408: the points of Fig. 3 span 700-775 K, not 620-775 K; same law
+    "htm:Be-D-D-abramov1990": {"range": True},
+    # Fowler 1977: the authors' Table II fits are used instead of refits of the points
+    # digitised from the scanned Fig. 3, over the ranges of Table II
+    "htm:Al2O3-D-T-fowler1977": {"range": True, "value_ratio": (1.18, 1.87)},
+    "htm:Al2O3-D-T-fowler1977-b": {"range": True, "value_ratio": (0.73, 1.50)},
+    "htm:Al2O3-D-T-fowler1977-c": {"range": True, "value_ratio": (1.00, 1.03)},
+    "htm:Al2O3-D-T-fowler1977-d": {"range": True, "value_ratio": (0.65, 1.23)},
+    # Forcey 1988: the printed Sieverts' constants (Eqs. 13 and 16) disagree with the points of
+    # Fig. 6 and with permeability / diffusivity by a factor of about 3: HTM refits the points.
+    # htm:RAFM-S-H-forcey1988 (Eq. 16) is deprecated: htm:DIN14914-S-H-forcey1988 replaces it
+    "htm:SS316L-S-H-forcey1988": {"value_ratio": (0.29, 0.33)},
 }
 
 
@@ -115,7 +130,10 @@ def test_equivalence_with_current_database(group, manifest):
             ratio = (new.value(T) / old.value(T)).to("dimensionless").magnitude
             low, high = difference["value_ratio"]
             assert low <= ratio.min() and ratio.max() <= high, new.record_id
-            assert new_range != pytest.approx(old_range), new.record_id
+            if difference.get("range"):
+                assert new_range != pytest.approx(old_range), new.record_id
+            else:
+                assert new_range == pytest.approx(old_range, rel=1e-12), new.record_id
             continue
 
         assert new.pre_exp.to(old.pre_exp.units).magnitude == pytest.approx(
@@ -523,6 +541,47 @@ def test_derived_product(data_copy):
     )
     assert P["range"]["value"] == pytest.approx([673, 1073])
     assert records["htm:W-P-H-esteban2001"]["htm_assumptions"][0]["op"] == "derived"
+
+
+def _deprecate(data_dir, record_id, **deprecated):
+    path = data_dir / "records" / f"{record_id.removeprefix('htm:')}.yaml"
+    content = yaml.safe_load(path.read_text(encoding="utf-8"))
+    content["curation"]["deprecated"] = {"reason": "a test", "date": "2026-12-23", **deprecated}
+    path.write_text(yaml.safe_dump(content), encoding="utf-8")
+
+
+def test_a_deprecated_record_is_still_built(data_copy):
+    before = {r["id"]: r for r in build.build(data_copy)["records"]}[ESTEBAN_D]
+    _deprecate(data_copy, ESTEBAN_D, replaced_by=ESTEBAN_S)
+    after = {r["id"]: r for r in build.build(data_copy)["records"]}[ESTEBAN_D]
+    assert after["normalized"] == before["normalized"]
+    assert after["curation"]["status"] == before["curation"]["status"]
+    assert after["curation"]["deprecated"] == {"reason": "a test", "date": "2026-12-23", "replaced_by": ESTEBAN_S}
+
+
+@pytest.mark.parametrize(
+    "deprecated,message",
+    [
+        ({"reason": " "}, "say why"),
+        ({"replaced_by": "nobody2000"}, "is not a record id"),
+        ({"replaced_by": "htm:W-D-H-nobody2000"}, "there is no record"),
+        ({"replaced_by": ESTEBAN_D}, "is deprecated too"),
+    ],
+)
+def test_invalid_deprecation_rejected(data_copy, deprecated, message):
+    _deprecate(data_copy, ESTEBAN_D, **deprecated)
+    with pytest.raises(build.BuildError, match=message):
+        build.build(data_copy)
+
+
+def test_no_record_in_use_is_computed_from_a_deprecated_one(data_copy):
+    derived = "htm:W-P-H-esteban2001"
+    _add(data_copy, _derived(derived, "permeability", [(ESTEBAN_D, 1), (ESTEBAN_S, 1)], law="sieverts"))
+    _deprecate(data_copy, ESTEBAN_D)
+    with pytest.raises(build.BuildError, match="computed from deprecated records"):
+        build.build(data_copy)
+    _deprecate(data_copy, derived)
+    build.build(data_copy)
 
 
 def test_record_without_curation_rejected(data_copy):

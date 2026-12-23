@@ -4,7 +4,10 @@ import { entries as toEntries } from '#lib/data/entries.ts';
 import type { Database, SiteData, Source } from '#lib/data/types.ts';
 import { parse } from '#lib/filters.ts';
 import {
+  cellAddress,
   count,
+  coverage,
+  coverageStep,
   decade,
   explorerAddress,
   formatStatistics,
@@ -22,6 +25,8 @@ const read = <T>(path: string): T => JSON.parse(readFileSync(`${site}/${path}`, 
 const data = read<SiteData>('data/dashboard.json');
 const db = read<Database>('htm-data.json');
 const all = toEntries(db, data);
+/** the records counted: not the deprecated ones */
+const live = db.records.filter((r) => !r.curation.deprecated);
 
 const view = (address: string) => parseStatistics(new URL(address, 'https://example.org/').search, data.properties);
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -34,7 +39,8 @@ describe('addresses', () => {
     ['?material=tungsten,nickel&isotope=T', { materials: ['tungsten', 'nickel'], isotopes: ['T'] }],
     ['?year=1990-2010', { years: [1990, 2010] }],
     ['?year=1969', { years: [1969, 1969] }],
-    ['?db=main&by=decade&split=material', { main: true, decades: true, split: 'material' }]
+    ['?db=main&by=decade&split=material', { main: true, decades: true, split: 'material' }],
+    ['?coverage=isotope', { coverIsotopes: true }]
   ];
   test.each(views)('"%s" is read and written back', (address, expected) => {
     expect(view(address)).toEqual({ ...nothingChosen(), ...expected });
@@ -75,13 +81,13 @@ describe('counts of the whole database', () => {
   const whole = statistics(all, nothingChosen(), data);
 
   test('the totals agree with the database', () => {
-    expect(whole.totals.records).toBe(db.records.length);
-    expect(whole.totals.papers).toBe(new Set(db.records.map((r) => r.source.key)).size);
-    expect(whole.totals.materials).toBe(new Set(db.records.map((r) => r.material)).size);
+    expect(whole.totals.records).toBe(live.length);
+    expect(whole.totals.papers).toBe(new Set(live.map((r) => r.source.key)).size);
+    expect(whole.totals.materials).toBe(new Set(live.map((r) => r.material)).size);
   });
 
   test('every record is in one property, one kind of material and one isotope', () => {
-    for (const bars of [whole.property, whole.group, whole.isotope]) expect(sum(bars.series[0]!.values)).toBe(db.records.length);
+    for (const bars of [whole.property, whole.group, whole.isotope]) expect(sum(bars.series[0]!.values)).toBe(live.length);
   });
 
   test('a paper counts once per year and per journal', () => {
@@ -108,7 +114,7 @@ describe('counts of the whole database', () => {
 describe('a selection', () => {
   const f = view('?material=tungsten,nickel&isotope=T&split=material');
   const chosen = statistics(all, f, data);
-  const records = db.records.filter((r) => ['tungsten', 'nickel'].includes(r.material) && r.isotope === 'T');
+  const records = live.filter((r) => ['tungsten', 'nickel'].includes(r.material) && r.isotope === 'T');
 
   test('counts only its records', () => {
     expect(records.length).toBeGreaterThan(0);
@@ -170,4 +176,75 @@ test('the size of each version, one chart per quantity', () => {
     expect(bars.series[0]!.values).toHaveLength(bars.categories.length);
   }
   expect(charts[0]!.bars.series[0]!.values.at(data.dev ? -2 : -1)).toBe(data.shown.counts.records);
+});
+
+describe('the coverage map', () => {
+  const cells = (c: ReturnType<typeof coverage>) => c.groups.flatMap((g) => g.rows);
+  test('one column per property, or per property and isotope chosen', () => {
+    expect(coverage(all, nothingChosen(), data).columns).toHaveLength(data.properties.length);
+    expect(coverage(all, view('?coverage=isotope'), data).columns).toHaveLength(3 * data.properties.length);
+    expect(coverage(all, view('?coverage=isotope&isotope=H,T'), data).columns.map((c) => c.isotope)).toEqual(
+      data.properties.flatMap(() => ['H', 'T'])
+    );
+  });
+  test('every record is in one cell, whatever the columns', () => {
+    for (const address of ['', '?coverage=isotope']) {
+      const rows = cells(coverage(all, view(address), data));
+      expect(sum(rows.map((r) => r.records))).toBe(live.length);
+      for (const r of rows) expect(sum(r.cells.map((c) => c.records))).toBe(r.records);
+      const tungsten = rows.find((r) => r.material === 'tungsten')!;
+      expect(tungsten.records).toBe(all.filter((e) => !e.deprecated && e.record.material === 'tungsten').length);
+    }
+  });
+  test('a cell counts the records of its material, property and isotope', () => {
+    const map = coverage(all, view('?coverage=isotope'), data);
+    const k = map.columns.findIndex((c) => c.property === 'diffusivity' && c.isotope === 'T');
+    const row = cells(map).find((r) => r.material === 'tungsten')!;
+    expect(row.cells[k]!.records).toBe(all.filter((e) => !e.deprecated && e.record.material === 'tungsten' && e.record.property === 'diffusivity' && e.record.isotope === 'T').length);
+  });
+  test('materials by kind, those with most records first; only those with records', () => {
+    const map = coverage(all, nothingChosen(), data);
+    expect(map.groups.map((g) => g.group)).toEqual(data.material_groups.filter((g) => map.groups.some((m) => m.group === g)));
+    for (const { rows } of map.groups) {
+      expect(rows.map((r) => r.records)).toEqual([...rows.map((r) => r.records)].sort((a, b) => b - a));
+      for (const r of rows) expect(r.records).toBeGreaterThan(0);
+    }
+  });
+  test('the other filters apply, the property does not', () => {
+    const f = view('?property=solubility&material=tungsten,nickel&isotope=T&year=1990-');
+    const rows = cells(coverage(all, f, data));
+    expect(rows.map((r) => r.material).sort()).toEqual(['nickel', 'tungsten'].filter((m) => all.some((e) => e.record.material === m && e.record.isotope === 'T' && e.source.year >= 1990)));
+    const expected = all.filter((e) => ['tungsten', 'nickel'].includes(e.record.material) && e.record.isotope === 'T' && e.source.year >= 1990);
+    expect(sum(rows.map((r) => r.records))).toBe(expected.length);
+    expect(new Set(expected.map((e) => e.record.property)).size).toBeGreaterThan(1);
+  });
+  test('steps of colour', () => {
+    expect([0, 1, 2, 3, 4, 7, 8, 15, 16, 200].map(coverageStep)).toEqual([0, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  });
+  test('a cell opens its records in the explorer', () => {
+    const f = view('?coverage=isotope&year=1990-2010&db=main');
+    const map = coverage(all, f, data);
+    const k = map.columns.findIndex((c) => c.property === 'diffusivity' && c.isotope === 'D');
+    const row = cells(map).find((r) => r.material === 'tungsten')!;
+    const shown = parse(cellAddress(f, 'tungsten', map.columns[k]!, row.cells[k]!, data.properties), '', data.properties);
+    expect(shown).toMatchObject({ property: 'diffusivity', materials: ['tungsten'], isotopes: ['D'], years: [1990, 2010], main: true });
+  });
+  test('of a property with two laws, the law of most of its records', () => {
+    const two = data.properties.find((p) => p.laws.length > 1)!;
+    const map = coverage(all, nothingChosen(), data);
+    const k = map.columns.findIndex((c) => c.property === two.id);
+    for (const row of cells(map)) {
+      const cell = row.cells[k]!;
+      if (!cell.records) continue;
+      const laws = all.filter((e) => e.record.material === row.material && e.record.property === two.id).map((e) => e.record.law ?? null);
+      const most = Math.max(...two.laws.map((l) => laws.filter((x) => x === l.id).length));
+      expect(laws.filter((x) => x === cell.law).length).toBe(most);
+    }
+  });
+});
+
+test('a deprecated record is not counted', () => {
+  const [first, ...rest] = all.filter((e) => !e.deprecated);
+  const old = { ...first!, deprecated: { reason: 'a test', date: '2026-12-23' } };
+  expect(statistics([old, ...rest], nothingChosen(), data).totals.records).toBe(rest.length);
 });

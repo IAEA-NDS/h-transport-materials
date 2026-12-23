@@ -1,0 +1,9 @@
+id: g91_steel
+code: G91
+name: g91_steel
+families:
+- steel
+- alloy
+- metal
+note: >-
+  Grade 91 steel (G91), RAFM group in the paper (a conventional 9Cr-1Mo ferritic-martensitic grade), as studied by Chen et al. 2021 (doi:10.1016/j.jnucmat.2021.152904), composition in its Table 1.

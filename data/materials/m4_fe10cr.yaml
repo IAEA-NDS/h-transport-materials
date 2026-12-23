@@ -1,0 +1,9 @@
+id: m4_fe10cr
+code: M4Fe10Cr
+name: m4_fe10cr
+families:
+- steel
+- alloy
+- metal
+note: >-
+  M4 Fe-10Cr ODS steel, oxide-dispersion-strengthened (ODS) steel, as studied by Chen et al. 2021 (doi:10.1016/j.jnucmat.2021.152904), composition in its Table 1.

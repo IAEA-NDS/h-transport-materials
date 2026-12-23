@@ -25,3 +25,9 @@ curation:
   flags:
   - 'migrated automatically: check the values, method and location against the paper'
   migrated_from: h_transport_materials/property_database/rafm_steel.py:24
+  deprecated:
+    reason: >-
+      wrong material: the heat-treated reference cast 1.4914 of Forcey et al. is the modified 1.4914 (MANET)
+      martensitic steel, not a reduced activation steel.
+    date: '2026-12-23'
+    replaced_by: htm:DIN14914-D-H-forcey1988

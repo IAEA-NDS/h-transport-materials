@@ -6,6 +6,7 @@ export type { Material, Source, StoredRecord };
 export type Property = StoredRecord['property'];
 export type Law = NonNullable<StoredRecord['law']> | null;
 export type Isotope = StoredRecord['isotope'];
+export type Deprecation = NonNullable<StoredRecord['curation']['deprecated']>;
 
 interface Value<T = number> {
   value: T;
@@ -70,7 +71,9 @@ export interface Database {
 }
 
 export interface Counts {
+  /** without the deprecated ones, counted apart */
   records: number;
+  deprecated?: number;
   materials: number;
   sources: number;
   with_points: number;
@@ -83,6 +86,9 @@ export interface LawInfo {
   label: string | null;
   unit: string;
   form_label: string;
+  /** the units a reader's own data can be given in, the first that of the plot;
+   * a value in one of them times its factor is in the unit of the database */
+  input_units: { label: string; factor: number }[];
 }
 
 export interface PropertyInfo {
@@ -93,6 +99,30 @@ export interface PropertyInfo {
   python: string;
   form_label: string;
   laws: LawInfo[];
+}
+
+/** A field of the new-record issue form, as data/contribute.json gives it */
+export interface FormField {
+  type: 'input' | 'textarea' | 'dropdown' | 'checkboxes';
+  label: string;
+  required: boolean;
+  description?: string;
+  placeholder?: string;
+  options?: string[];
+}
+/** A unit as typed in the form, with its factor to the unit of the database */
+export interface UnitFactor {
+  label: string;
+  factor: number;
+}
+/** data/contribute.json, written by contribution in pages/build.py */
+export interface ContributeData {
+  template: string;
+  title: string;
+  fields: { [id: string]: FormField };
+  units: { property: Property; law: Law; units: UnitFactor[] }[];
+  /** factors to eV; K is E / k_B */
+  energy_units: UnitFactor[];
 }
 
 /** data/dashboard.json, written by dashboard_data in pages/build.py */

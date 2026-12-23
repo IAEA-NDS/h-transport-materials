@@ -165,7 +165,9 @@ the implementation plan).
   units, material groups, the difference with `main`) goes in
   `dashboard_data` of `pages/build.py`.
 - Everything is served from the site itself: no font, script or data from
-  another address.
+  another address. One exception (decided on 18 December 2026): the
+  contribution wizard asks Crossref (`api.crossref.org`) for the title and
+  authors of the DOI a contributor types, from the reader's browser.
 - By default colour means the material and line style the isotope. A material
   keeps its colour while others are added or removed; past eight materials they
   are grey.
@@ -254,9 +256,25 @@ is `dev`.
 
 ## Contributions through issues
 
-- The explorer's buttons open the issue forms `new-record.yml` and
-  `change-record.yml`, prefilled through the URL (`contribute.prefill_new`,
-  `prefill_change`). The forms are generated from `contribute.py`: edit it,
+- New records start in the wizard of the dashboard (`/contribute/`,
+  `dashboard/src/lib/wizard.ts`), which opens the issue form
+  `wizard-record.yml` prefilled through the URL. GitHub prefills text fields
+  but not dropdowns, so that form is `new-record.yml` with each dropdown
+  turned into a text field (`contribute.wizard_record_form`): same ids, same
+  labels, same `new-record` label, and the bot reads it as the new-record
+  form. The
+  wizard takes the fields, options and units of the form from
+  `data/contribute.json` (`contribution` in `pages/build.py`): it never has
+  its own copy of them. A unit it offers is converted for its preview with
+  the factor the bot and the build give it; a test checks they agree.
+  "Propose a change" opens `change-record.yml`, prefilled through the URL
+  (`contribute.prefill_change`). Its one prefilled dropdown, *What to do*,
+  shows "Change the values" by default instead; a test checks that the two
+  agree.
+- The bot reads a unit that counts without saying what as counting particles
+  (`contribute.per_particle`): `eV` is `eV/particle`, `m^4/s` is
+  `m^4/s/particle`, `m^-3 Pa^-0.5` is `particle/m^3/Pa^0.5`. The unit typed
+  is kept in `unit_as_printed`. The forms are generated from `contribute.py`: edit it,
   then run `htm contribute form`. A test fails if they drift, including when
   a material is added to `data/materials`.
 - `.github/workflows/contribute.yml` (must be on `main`: issue events run from
@@ -275,6 +293,15 @@ is `dev`.
   plots go to the orphan branch `bot-assets`. A PR from a fork only gets a
   read-only token: `record-report-publish.yml` (must be on `main`) posts its
   report, treating the uploaded files as untrusted.
+- Deprecation (decided on 23 December 2026): a record that is wrong or
+  superseded gets `curation.deprecated` (`reason`, `date`, optional
+  `replaced_by`) and is never deleted. *Propose to deprecate it* in the change
+  form makes the bot open a PR; merging it is the approval. Status, flags and
+  verifications stay. `htm.database` leaves these records out;
+  `htm.get` returns them with a warning and `htm.load(include_deprecated=True)`
+  returns all. The compiled JSON holds them all, so code reading it directly
+  must test the field. The build refuses a record in use that is computed from
+  a deprecated one, and a replacement that is missing or deprecated.
 - Contributed records are not in `data/migration/legacy.yaml`; the
   equivalence test skips them. Changing a migrated record's values still
   needs an `EXPECTED_DIFFERENCES` entry.
@@ -290,8 +317,9 @@ is `dev`.
   then always required and a sentence saying so is added to it. The bot reads
   that file from the base branch, never from the pull request.
   `.github/workflows/curate.yml` (must be on `main`) handles the comment and
-  commits to the PR branch; it never runs the PR's code and cannot push to
-  forks. A verified record whose values change must go back to draft or be
+  commits to the PR branch; it never runs the PR's code. It pushes to a fork's
+  branch only when the PR allows edits by maintainers, and otherwise asks the
+  contributor to tick that box. A verified record whose values change must go back to draft or be
   verified again: the `curation` job in `ci.yml` (`htm curate check`) fails
   otherwise.
 

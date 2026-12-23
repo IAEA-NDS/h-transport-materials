@@ -91,13 +91,31 @@ def load(path=None):
     return _cache[key]
 
 
-def properties(path=None):
-    """Returns the records as an htm.PropertiesGroup of property objects"""
-    key = ("group", str(path))
+def deprecation(record):
+    """The ``curation.deprecated`` block of a compiled record, or None
+
+    Files compiled before the record format 0.5.0 do not have it.
+    """
+    return (record.get("curation") or {}).get("deprecated")
+
+
+def properties(path=None, include_deprecated=False):
+    """Returns the records as an htm.PropertiesGroup of property objects
+
+    Args:
+        path (str or Path, optional): see :func:`load`
+        include_deprecated (bool): also the records that should not be used
+            any more, which are left out by default
+    """
+    key = ("group", str(path), bool(include_deprecated))
     if key not in _cache:
         from .compat import to_properties_group
 
-        _cache[key] = to_properties_group(load(path))
+        if include_deprecated:
+            _cache[key] = to_properties_group(load(path))
+        else:
+            every = properties(path, include_deprecated=True)
+            _cache[key] = type(every)(p for p in every if not deprecation(p.record))
     return _cache[key]
 
 
@@ -105,9 +123,17 @@ def get(record_id, path=None):
     """Returns the property with this record id, e.g. 'htm:W-D-H-frauenfelder1969'
 
     The full record (as published, transformations, curation) is in
-    ``prop.record``.
+    ``prop.record``. A deprecated record is returned with a warning.
     """
-    for prop in properties(path):
+    for prop in properties(path, include_deprecated=True):
         if prop.record_id == record_id:
+            deprecated = deprecation(prop.record)
+            if deprecated:
+                instead = deprecated.get("replaced_by")
+                warnings.warn(
+                    f"{record_id} is deprecated: {deprecated['reason']}"
+                    + (f" (use {instead} instead)" if instead else ""),
+                    stacklevel=3,  # where htm.get is called
+                )
             return prop
     raise KeyError(f"no record {record_id!r}")

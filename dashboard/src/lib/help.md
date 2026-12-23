@@ -21,6 +21,14 @@ A maintainer reviews each new record before it enters the database. Most of the 
 
 What remains to be checked is listed under "Open questions" in each record. Before relying on a value, compare it with the paper: each record gives its reference.
 
+## What is a deprecated record? {#deprecated}
+
+A record that should not be used any more: its values are wrong, it is not the property it claims to be, it repeats another record, or a better one replaces it. The record says why, and which record to use instead when there is one.
+
+It is not deleted, because its identifier may be cited: its page and its files stay at the same address. The explorer leaves it out unless you tick "Show deprecated", which appears beside the filters when the choices made include such records. The search lists it after the others, and the statistics do not count it.
+
+To propose one, choose "Propose a change" on the record, then "Propose to deprecate it" in the form.
+
 ## Why do two papers disagree? {#disagree}
 
 Measured values of the same property often differ by one or more orders of magnitude. Common reasons are the purity and microstructure of the sample, the state of its surface, hydrogen trapped at defects (mostly at low temperature), the method, and the temperature range.
@@ -100,6 +108,18 @@ Every record counts once, whatever its method, its number of points or its uncer
 
 The mean law extrapolates every record and the spread extrapolates none, so the mean can run outside the spread. Records of different isotopes and methods count alike: use the filters to compare like with like.
 
+## Can I compare my own data with the records? {#own}
+
+Yes: "Add your data", under the plot, draws your points over the records. Paste a table or choose a file (CSV, TSV or text) of two columns, the temperature and the value; when there are more columns, choose which ones. Lines starting with `#` and a header are left out, and the dialog says how many lines it could not read. The separator can be a comma, a semicolon, a tab or spaces, and a decimal comma is read when the separator is not a comma.
+
+Say the unit of each column: the temperature in K, °C or 1000/T, the value in the unit of the plot or another one offered (cm² s⁻¹, mol m⁻³ Pa⁻⁰·⁵, ...). The factors between units are those of the Python package. Points with a zero or negative value cannot be drawn on the logarithmic axis and are left out.
+
+Each dataset has its own marker, in the colour of the text, and belongs to the property it was added for. Your data stays in this tab of the browser until it is closed: nothing is sent, and the address of the view does not hold it. "Download image" includes it.
+
+"Sample data", above the table, fills it with a few invented points, to try the dialog: random values around the mean law of the records shown (as "Mean" draws it), at random temperatures in the middle 60% of their range (measured in 1/T, as on the plot), new at each click. Its first line says they are invented.
+
+Tick "Arrhenius fit" to draw a fit of each dataset over the temperatures of its points; the label of the dataset gives the pre-exponential factor and the activation energy. It is the fit HTM makes of the points of a record: a least-squares straight line of ln(value) against 1/T, with every point weighted the same. A dataset with a single temperature has no fit.
+
 ## What do the statistics count? {#statistics}
 
 The Statistics page counts the records of the latest release, or of `main` when it is chosen. A record is one property of one material for one isotope from one paper, so a paper often gives several records. The charts of properties, kinds of material and isotopes count records; those of publication years and journals count papers, each once.
@@ -108,12 +128,15 @@ The journal comes from the description of the paper's source. Reports, theses, a
 
 The filters work as in the explorer and apply to every chart but the size of each version. To compare materials, choose them and split the papers by material: a paper that covers two of them counts once in each. The address keeps these choices, so a view can be shared.
 
+The table of records per material and property shows where the database has data and where it has none: each row is a material of the kind chosen in its menu (or of all kinds), each column a property, or a property and an isotope with "Per property and isotope". A number opens those records in the explorer; an empty cell means that no record of that material and property is in the database yet. If you know a paper that would fill one, "Contribute a record" adds it. The table follows the filters, except the property.
+
 ## How do I download the data? {#download}
 
 - The whole database: [htm-data.json](site:htm-data.json), the latest release.
 - One record: "Download as JSON" on its page.
+- The records the explorer shows: "Download these records", above the table. The JSON file has the format of the whole database, with only these records, their sources and materials, and the address of the view; the Python package reads it with `htm.load(path)` (with `include_deprecated=True` to keep the deprecated records). The CSV file has one row per record, with its law in SI units, for a spreadsheet; the data points of the records are only in the JSON file.
 - The plot: "Download image", above it, saves it as a PNG file, as it is shown (zoom included).
-- In Python: `pip install h-transport-materials`. Each record gives the lines that load it.
+- In Python: each record gives the lines that load it, under "In Python": with the package (`pip install h-transport-materials`), with the standard library alone, or as the parameters of [FESTIM 2](https://festim.readthedocs.io). The tab chosen stays for the next record.
 
 The addresses of all the releases are in [Downloading the database](site:docs/user/data_access.html).
 
@@ -121,13 +144,15 @@ The addresses of all the releases are in [Downloading the database](site:docs/us
 
 ## How do I report an error? {#error}
 
-Open the record and choose "Propose a change". The form is already filled in with the record: correct what is wrong and say where the right value is in the paper. To report a doubt without giving a value, choose "Only flag it for a verifier" in the form.
+Open the record and choose "Propose a change". The form is already filled in with the record: correct what is wrong and say where the right value is in the paper. To report a doubt without giving a value, choose "Only flag it for a verifier" in the form. If the record should not be used at all, choose "Propose to deprecate it".
 
 A GitHub account is needed. See [Contributing to HTM](site:docs/dev/contributing.html).
 
 ## How do I add a paper? {#add}
 
-Choose "Contribute a record" at the top of the page and give the values as the paper prints them: HTM does the conversions. An automated program turns the form into a proposed record, with a plot against the existing ones, and a maintainer reviews it.
+Choose "Contribute a record" at the top of the page: a wizard asks, step by step, for the paper's DOI, what it measures and its values, as the paper prints them (HTM does the conversions). It shows the paper's title, found at Crossref, the records HTM already has from it, and a preview of your values over the records HTM has of the same property and material: a value a factor of 1000 away from the others usually means a unit to check.
+
+At the end, the wizard opens the new-record form on GitHub with everything filled in; submitting it needs a GitHub account. An automated program turns the form into a proposed record, with a plot against the existing ones, and a maintainer reviews it. "Add a missing paper" in the explorer, "Add a record from this paper" on a record, and an empty cell of the table of records per material and property on the Statistics page open the wizard with what they already know.
 
 The record appears on the website at the next release of the database.
 

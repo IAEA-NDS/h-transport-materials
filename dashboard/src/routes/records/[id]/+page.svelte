@@ -1,9 +1,12 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
+  import Download from '@lucide/svelte/icons/download';
+  import FileCode from '@lucide/svelte/icons/file-code';
   import { siteFile } from '#lib/links.ts';
   import { jsonLd, title } from '#lib/metadata.ts';
   import Citation from '#lib/components/Citation.svelte';
   import ContributeLinks from '#lib/components/ContributeLinks.svelte';
+  import Deprecated from '#lib/components/Deprecated.svelte';
   import Plot from '#lib/components/Plot.svelte';
   import RecordDetails from '#lib/components/RecordDetails.svelte';
   import type { PageProps } from './$types';
@@ -13,6 +16,7 @@
   const yaml = $derived(`${data.repository}/blob/${data.ref}/data/records/${entry.file}.yaml`);
   const name = $derived(title(entry, property));
   let inverse = $state(true);
+  const page = (id: string) => resolve('/records/[id]', { id: id.replace(/^htm:/, '') });
 </script>
 
 <svelte:head>
@@ -26,6 +30,7 @@
   <p><a href="{resolve('/')}#{entry.id}">Show it among the other records of {entry.material}</a></p>
   <h1>{entry.label}</h1>
   <p class="what">{property.label}, {entry.material}, {entry.record.isotope}</p>
+  {#if entry.deprecated}<Deprecated deprecated={entry.deprecated} link={page} />{/if}
   <Citation {entry} all />
 
   {#if data.difference}
@@ -41,7 +46,7 @@
 
   <div class="columns">
     <div class="details">
-      <RecordDetails {entry} snippet link={(id) => resolve('/records/[id]', { id: id.replace(/^htm:/, '') })} />
+      <RecordDetails {entry} inPackage link={page} />
     </div>
     <div class="figure">
       <Plot
@@ -65,9 +70,9 @@
   <div class="actions">
     <ContributeLinks {entry} repository={data.repository} forms={data.forms} />
     <a class="button" href={siteFile(`records/${entry.file}/record.json`)} download="{entry.file}.json" rel="external">
-      Download as JSON
+      <Download />Download as JSON
     </a>
-    <a class="button" href={yaml} rel="external">YAML file</a>
+    <a class="button" href={yaml} rel="external"><FileCode />YAML file</a>
   </div>
 
   <details>

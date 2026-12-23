@@ -17,6 +17,7 @@ Writes:
     data/dashboard.json            what the dashboard needs besides the database
     data/prefill.json              texts that prefill the contribution forms, per record
     data/dev/prefill.json          the same for the development build
+    data/contribute.json           the new-record form and units, for the contribution wizard
     schema/*.schema.json        JSON Schemas (data/ files and compiled files)
 
 DIR holds the htm-data-<version>.json files attached to the database releases
@@ -45,6 +46,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from h_transport_materials.records import build, contribute, report, schema  # noqa: E402
+from h_transport_materials.records.loader import deprecation  # noqa: E402
 
 REPO = "https://github.com/IAEA-NDS/h-transport-materials"
 
@@ -71,17 +73,54 @@ PROPERTIES = [
 ]
 LAW_LABELS = {"sieverts": "Sieverts", "henry": "Henry"}
 
+# The units a reader's own data can be given in, to draw it on the plot: the
+# first is the unit of the plot. The dashboard multiplies by the factor pint gives
+INPUT_UNITS = {
+    ("diffusivity", None): [("m²/s", "m**2/s"), ("cm²/s", "cm**2/s"), ("mm²/s", "mm**2/s")],
+    ("solubility", "sieverts"): [
+        ("m⁻³ Pa⁻⁰·⁵", "particle/m**3/Pa**0.5"),
+        ("mol m⁻³ Pa⁻⁰·⁵", "mol/m**3/Pa**0.5"),
+        ("mol m⁻³ MPa⁻⁰·⁵", "mol/m**3/MPa**0.5"),
+    ],
+    ("solubility", "henry"): [("m⁻³ Pa⁻¹", "particle/m**3/Pa"), ("mol m⁻³ Pa⁻¹", "mol/m**3/Pa")],
+    ("permeability", "sieverts"): [
+        ("m⁻¹ s⁻¹ Pa⁻⁰·⁵", "particle/m/s/Pa**0.5"),
+        ("mol m⁻¹ s⁻¹ Pa⁻⁰·⁵", "mol/m/s/Pa**0.5"),
+        ("mol m⁻¹ s⁻¹ MPa⁻⁰·⁵", "mol/m/s/MPa**0.5"),
+    ],
+    ("permeability", "henry"): [("m⁻¹ s⁻¹ Pa⁻¹", "particle/m/s/Pa"), ("mol m⁻¹ s⁻¹ Pa⁻¹", "mol/m/s/Pa")],
+    ("recombination_coeff", None): [
+        ("m⁴/s", "m**4/s/particle"),
+        ("cm⁴/s", "cm**4/s/particle"),
+        ("m⁴ mol⁻¹ s⁻¹", "m**4/mol/s"),
+    ],
+    ("dissociation_coeff", None): [("m⁻² s⁻¹ Pa⁻¹", "particle/m**2/s/Pa"), ("mol m⁻² s⁻¹ Pa⁻¹", "mol/m**2/s/Pa")],
+}
+
+
+def input_units(prop, law):
+    """Each unit of INPUT_UNITS with the factor to the unit of the database"""
+    from h_transport_materials import ureg
+    from h_transport_materials.records.units import NORMALIZED_UNITS
+
+    return [
+        {"label": label, "factor": ureg.Quantity(1, unit).to(NORMALIZED_UNITS[(prop, law)]).magnitude}
+        for label, unit in INPUT_UNITS[(prop, law)]
+    ]
+
+
 # Names shown for the materials whose registry name is only an identifier. The
 # others are shown as their id, with a capital and without underscores
 MATERIAL_NAMES = {
     "316l_steel": "316L steel", "304_steel": "304 steel", "series_300_steel": "300-series steel",
-    "rafm_steel": "RAFM steel", "eurofer_97": "EUROFER97", "lipb": "Pb-17Li", "li50pb50": "Li50Pb50",
+    "rafm_steel": "RAFM steel", "eurofer_97": "EUROFER97", "ods_eurofer": "ODS-EUROFER", "lipb": "Pb-17Li", "li50pb50": "Li50Pb50",
+    "glidcop_al25": "GlidCop Al25",
     "flibe": "FLiBe", "flinak": "FLiNaK", "cucrzr": "CuCrZr", "pdag": "PdAg", "v4cr4ti": "V-4Cr-4Ti",
     "tzm": "TZM", "sic": "SiC", "apmt": "Kanthal APMT", "fe22cr5al": "Fe-22Cr-5Al", "60pd40cu": "Pd-40Cu",
     "pd52cu": "Pd-52Cu", "hastelloy_x": "Hastelloy X", "hastelloy_n": "Hastelloy N",
     "inconel_600": "Inconel 600", "inconel_625": "Inconel 625", "inconel_750": "Inconel 750",
     "nimonic_80a": "Nimonic 80A", "incoloy_800": "Incoloy 800", "t35y": "T35Y", "t54y": "T54Y",
-    "oxidized_1605": "1605 (oxidised)", "thermacore": "Thermacore", "thermacore_oxidized": "Thermacore (oxidised)",
+    "oxidized_1605": "1605 (oxidised)", "thermacore": "Thermacore", "thermacore_oxidized": "Thermacore (oxidised)", "din_1_4914": "1.4914 steel",
 }
 MATERIAL_GROUPS = ["Pure metals", "Steels", "Alloys", "Liquid metals", "Molten salts", "Ceramics and carbon"]
 
@@ -109,11 +148,13 @@ def material_group(families):
 
 
 def counts(db):
-    """Size of a compiled database: what its records use, not what the registries hold"""
-    records = db["records"]
+    """Size of a compiled database: what its records use, not what the registries
+    hold. The deprecated records are counted apart and nowhere else"""
+    records = [r for r in db["records"] if not deprecation(r)]
     tally = lambda values: dict(sorted(Counter(values).items()))  # noqa: E731
     return {
         "records": len(records),
+        "deprecated": len(db["records"]) - len(records),
         "materials": len({r["material"] for r in records}),
         "sources": len({r["source"]["key"] for r in records}),
         "with_points": sum("points" in r["normalized"] for r in records),
@@ -163,6 +204,7 @@ def dashboard_data(shown, ref, dev, dev_ref, released, site):
                         "label": LAW_LABELS.get(law),
                         "unit": unit,
                         "form_label": next(label for label, id in contribute.LAWS.items() if id == law),
+                        "input_units": input_units(prop, law),
                     }
                     for (prop, law), unit in UNITS.items()
                     if prop == p["id"]
@@ -175,6 +217,79 @@ def dashboard_data(shown, ref, dev, dev_ref, released, site):
             i: {"name": material_name(i), "group": material_group(m.get("families", []))}
             for i, m in sorted(materials.items())
         },
+    }
+
+
+# Units the contribution wizard offers, as papers print them and the issue form
+# suggests: the wizard converts them for its preview, with the factors the bot
+# gives them (contribute.parse_unit, then per_particle)
+WIZARD_UNITS = {
+    ("diffusivity", None): ["m^2/s", "cm^2/s", "mm^2/s"],
+    ("solubility", "sieverts"): ["mol/m^3/Pa^0.5", "mol/m^3/MPa^0.5", "m^-3 Pa^-0.5", "cm^3(STP)/cm^3/atm^0.5"],
+    ("solubility", "henry"): ["mol/m^3/Pa", "mol/m^3/MPa", "m^-3 Pa^-1"],
+    ("permeability", "sieverts"): ["mol/m/s/Pa^0.5", "mol/m/s/MPa^0.5", "m^-1 s^-1 Pa^-0.5"],
+    ("permeability", "henry"): ["mol/m/s/Pa", "m^-1 s^-1 Pa^-1"],
+    ("recombination_coeff", None): ["m^4/s", "cm^4/s", "m^4/mol/s"],
+    ("dissociation_coeff", None): ["m^-2 s^-1 Pa^-1", "mol/m^2/s/Pa"],
+}
+WIZARD_ENERGY_UNITS = ["eV", "kJ/mol", "kcal/mol", "cal/mol", "J/mol", "K"]
+
+
+def _as_the_bot_reads(label, target):
+    from h_transport_materials.records.units import quantity
+
+    return quantity(1, contribute.per_particle(contribute.parse_unit(label)[0], target))
+
+
+def wizard_units(prop, law):
+    """Each unit of WIZARD_UNITS with its factor to the unit of the database"""
+    from h_transport_materials.records.units import NORMALIZED_UNITS
+
+    target = NORMALIZED_UNITS[(prop, law)]
+    return [
+        {"label": label, "factor": float(_as_the_bot_reads(label, target).to(target).magnitude)}
+        for label in WIZARD_UNITS[(prop, law)]
+    ]
+
+
+def wizard_energy_units():
+    """Each unit of an activation energy with its factor to eV, as the build reads it (K is E / k_B)"""
+    from h_transport_materials import k_B
+    from h_transport_materials.records.units import ENERGY_UNIT
+
+    out = []
+    for label in WIZARD_ENERGY_UNITS:
+        q = _as_the_bot_reads(label, ENERGY_UNIT)
+        factor = ((k_B * q.to("K")) if q.check("[temperature]") else q).to(ENERGY_UNIT).magnitude
+        out.append({"label": label, "factor": float(factor)})
+    return out
+
+
+def contribution(data_dir=build.DATA_DIR):
+    """data/contribute.json: the fields of the new-record issue form, as the
+    bot reads them, and the units the wizard converts for its preview. The
+    wizard fills this form: it never writes a record itself."""
+    form = contribute.new_record_form(contribute._materials(data_dir))
+    fields = {}
+    for item in form["body"]:
+        if "id" not in item:
+            continue
+        a = item["attributes"]
+        field = {"type": item["type"], "label": a["label"], "required": item.get("validations", {}).get("required", False)}
+        for key in ("description", "placeholder"):
+            if key in a:
+                field[key] = a[key]
+        if "options" in a:
+            field["options"] = [o["label"] if isinstance(o, dict) else o for o in a["options"]]
+        fields[item["id"]] = field
+    return {
+        # GitHub fills text fields from the address, not dropdowns: the wizard opens a
+        # copy of the form whose dropdowns are text fields (contribute.wizard_record_form)
+        "template": "wizard-record.yml",
+        "title": form["title"],
+        "fields": fields,
+        "units": [{"property": prop, "law": law, "units": wizard_units(prop, law)} for prop, law in WIZARD_UNITS],
+        "energy_units": wizard_energy_units(),
     }
 
 
@@ -307,6 +422,7 @@ def main(argv=None):
     _write_json(args.out / "data" / "dashboard.json",
                 dashboard_data(db, ref, dev, branch, released, f"{branch}@{commit}"))
     _write_json(args.out / "data" / "prefill.json", prefill(db))
+    _write_json(args.out / "data" / "contribute.json", contribution())
     _write_json(args.out / "data" / "dev" / "prefill.json", prefill(dev))
 
     for record in db["records"]:

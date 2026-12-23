@@ -5,8 +5,12 @@
   import type { Prefill } from '#lib/contribute.ts';
   import { loadPrefill } from '#lib/data/load.ts';
   import { resolve } from '$app/paths';
+  import FileCode from '@lucide/svelte/icons/file-code';
+  import FileText from '@lucide/svelte/icons/file-text';
+  import X from '@lucide/svelte/icons/x';
   import Citation from './Citation.svelte';
   import ContributeLinks from './ContributeLinks.svelte';
+  import Deprecated from './Deprecated.svelte';
   import RecordDetails from './RecordDetails.svelte';
 
   interface Props {
@@ -43,8 +47,10 @@
       <h2>{entry.label}</h2>
       <p>{property.label}, {entry.material}, {record.isotope}</p>
     </div>
-    <button class="button" type="button" onclick={onclose}>Close</button>
+    <button class="button close" type="button" onclick={onclose} aria-label="Close" title="Close"><X size={18} /></button>
   </div>
+
+  {#if entry.deprecated}<Deprecated deprecated={entry.deprecated} link={(id) => `#${id}`} />{/if}
 
   <Citation {entry} />
 
@@ -64,16 +70,16 @@
     </p>
   {/if}
 
-  <RecordDetails {entry} snippet={difference !== 'added'} link={(id) => `#${id}`} />
+  <RecordDetails {entry} inPackage={difference !== 'added'} {main} link={(id) => `#${id}`} />
 
   <div class="actions">
     <ContributeLinks {entry} {repository} forms={prefill[entry.id]} />
     {#if difference !== 'added'}
       <a class="button" href={resolve('/records/[id]', { id: entry.file })}>
-        Record page{difference === 'changed' && main ? ` (release ${release})` : ''}
+        <FileText />Record page{difference === 'changed' && main ? ` (release ${release})` : ''}
       </a>
     {/if}
-    <a class="button" href="{repository}/blob/{ref}/data/records/{entry.file}.yaml" rel="external">YAML file</a>
+    <a class="button" href="{repository}/blob/{ref}/data/records/{entry.file}.yaml" rel="external"><FileCode />YAML file</a>
   </div>
 </aside>
 

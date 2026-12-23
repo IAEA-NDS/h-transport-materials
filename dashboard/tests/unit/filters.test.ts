@@ -3,7 +3,7 @@ import type { Entry } from '#lib/data/entries.ts';
 import type { PropertyInfo } from '#lib/data/types.ts';
 import { everything, format, matches, parse, reveal, type Filters } from '#lib/filters.ts';
 
-const law = (id: 'sieverts' | 'henry' | null) => ({ id, label: id, unit: '', form_label: '' });
+const law = (id: 'sieverts' | 'henry' | null) => ({ id, label: id, unit: '', form_label: '', input_units: [] });
 const properties = [
   { id: 'diffusivity', laws: [law(null)] },
   { id: 'solubility', laws: [law('sieverts'), law('henry')] }
@@ -25,6 +25,7 @@ describe('addresses', () => {
     ['?property=diffusivity&year=1969', { years: [1969, 1969] }],
     ['?property=diffusivity&x=T&points=no&db=main', { inverse: false, points: false, main: true }],
     ['?property=diffusivity&mean=yes&spread=yes', { mean: true, spread: true }],
+    ['?property=diffusivity&deprecated=yes', { deprecated: true }],
     ['?property=diffusivity#htm:W-D-H-frauenfelder1969', { record: 'htm:W-D-H-frauenfelder1969' }]
   ];
   test.each(views)('%s is read and written back', (address, expected) => {
@@ -53,7 +54,7 @@ describe('addresses', () => {
   });
 });
 
-const entry = (over: { isotope?: string; material?: string; year?: number; property?: string; law?: string } = {}) =>
+const entry = (over: { isotope?: string; material?: string; year?: number; property?: string; law?: string; deprecated?: boolean } = {}) =>
   ({
     id: 'htm:W-D-H-a1980',
     record: {
@@ -62,13 +63,22 @@ const entry = (over: { isotope?: string; material?: string; year?: number; prope
       isotope: over.isotope ?? 'H',
       material: over.material ?? 'tungsten'
     },
-    source: { year: over.year ?? 1980 }
+    source: { year: over.year ?? 1980 },
+    deprecated: over.deprecated ? { reason: 'a test', date: '2026-12-23' } : null
   }) as unknown as Entry;
 
 describe('records shown', () => {
   test('years are included at both ends', () => {
     const f: Filters = { ...all, years: [1980, 1990] };
     expect([1979, 1980, 1990, 1991].map((year) => matches(entry({ year }), f))).toEqual([false, true, true, false]);
+  });
+
+  test('a deprecated record is shown on demand, or when it is the one asked for', () => {
+    const old = entry({ deprecated: true });
+    expect(matches(old, all)).toBe(false);
+    expect(matches(old, { ...all, deprecated: true })).toBe(true);
+    expect(matches(old, reveal(all, old))).toBe(true);
+    expect(reveal(all, entry()).deprecated).toBe(false);
   });
 
   test('each choice restricts', () => {

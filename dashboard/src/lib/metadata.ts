@@ -21,6 +21,7 @@ export function jsonLd(entry: Entry, property: PropertyInfo, url: string, versio
     isBasedOn: doi ? `https://doi.org/${doi}` : undefined,
     license: 'https://creativecommons.org/licenses/by/4.0/',
     version,
+    creativeWorkStatus: entry.deprecated ? 'Deprecated' : undefined,
     url
   }).replaceAll('<', '\\u003c');
 }
