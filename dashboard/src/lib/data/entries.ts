@@ -1,5 +1,5 @@
 import type { Band } from '../arrhenius.ts';
-import type { BuiltRecord, Database, Interval, Normalized, SiteData, Source } from './types';
+import type { BuiltRecord, Database, Deprecation, Interval, Normalized, SiteData, Source } from './types';
 
 /** A record with what the pages show of it ready to use */
 export interface Entry {
@@ -21,6 +21,8 @@ export interface Entry {
   points: { T: number[]; y: number[]; errors: Interval<(number | null)[]> | null } | null;
   /** uncertainty band of the law, when there is one */
   band: Band | null;
+  /** why the record should not be used any more, when it should not */
+  deprecated: Deprecation | null;
 }
 
 function band(n: Normalized): Band | null {
@@ -65,7 +67,9 @@ export function entries(db: Database, site: SiteData): Entry[] {
       range: constant ? [n.temperature.value, n.temperature.value] : (n.range?.value ?? null),
       unit: units.get(`${record.property} ${record.law ?? null}`) ?? '',
       points: !constant && n.points ? { T: n.points.T.value, y: n.points.y.value, errors: n.points.y_error ?? null } : null,
-      band: band(n)
+      band: band(n),
+      // missing from the databases released before the record format 0.5.0
+      deprecated: record.curation.deprecated ?? null
     };
   });
 }

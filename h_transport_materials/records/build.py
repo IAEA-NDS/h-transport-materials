@@ -512,6 +512,7 @@ def build_all(records, materials, elements):
     """
     built, pending = {}, []
     ids = {r.id for r, _ in records}
+    _check_deprecations([r for r, _ in records])
     for r, path in records:
         if r.reported.form == "derived":
             pending.append(r)
@@ -529,6 +530,24 @@ def build_all(records, materials, elements):
             built[r.id] = build_derived(r, built)
             pending.remove(r)
     return [built[r.id] for r, _ in records]
+
+
+def _check_deprecations(records):
+    """A deprecated record points to a record in use, and no record in use is computed from it"""
+    deprecated = {r.id: r.curation.deprecated for r in records if r.curation.deprecated}
+    ids = {r.id for r in records}
+    for i, d in deprecated.items():
+        if d.replaced_by is None:
+            continue
+        if d.replaced_by not in ids:
+            raise BuildError(f"{i}: deprecated.replaced_by: there is no record {d.replaced_by}")
+        if d.replaced_by in deprecated:
+            raise BuildError(f"{i}: deprecated.replaced_by: {d.replaced_by} is deprecated too")
+    for r in records:
+        if r.reported.form == "derived" and r.id not in deprecated:
+            used = [i for i in _inputs(r) if i in deprecated]
+            if used:
+                raise BuildError(f"{r.id} is computed from deprecated records: {', '.join(used)}")
 
 
 def _inputs(record):

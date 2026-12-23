@@ -46,6 +46,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
 from h_transport_materials.records import build, contribute, report, schema  # noqa: E402
+from h_transport_materials.records.loader import deprecation  # noqa: E402
 
 REPO = "https://github.com/IAEA-NDS/h-transport-materials"
 
@@ -147,11 +148,13 @@ def material_group(families):
 
 
 def counts(db):
-    """Size of a compiled database: what its records use, not what the registries hold"""
-    records = db["records"]
+    """Size of a compiled database: what its records use, not what the registries
+    hold. The deprecated records are counted apart and nowhere else"""
+    records = [r for r in db["records"] if not deprecation(r)]
     tally = lambda values: dict(sorted(Counter(values).items()))  # noqa: E731
     return {
         "records": len(records),
+        "deprecated": len(db["records"]) - len(records),
         "materials": len({r["material"] for r in records}),
         "sources": len({r["source"]["key"] for r in records}),
         "with_points": sum("points" in r["normalized"] for r in records),

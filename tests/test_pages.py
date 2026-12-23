@@ -134,6 +134,16 @@ def test_dashboard_data_agrees_with_the_database_shown(site):
     assert list(sizes.items()) == [("2026.1", 3), ("2026.2", 4), ("2026.10", 5)]
 
 
+def test_deprecated_records_are_counted_apart(pages_build):
+    record = lambda i, **curation: {  # noqa: E731
+        "id": i, "material": i, "source": {"key": i}, "property": "diffusivity", "normalized": {},
+        "curation": {"status": "draft", **curation},
+    }
+    db = {"records": [record("a"), record("b", deprecated=None), record("c", deprecated={"reason": "x"})]}
+    counts = pages_build.counts(db)
+    assert (counts["records"], counts["deprecated"], counts["materials"], counts["sources"]) == (2, 1, 2, 2)
+
+
 def test_dashboard_data_counts_main(site):
     """The statistics page ends the size per version with main, not released"""
     dev = json.loads((site / "data" / "dev" / "htm-data.json").read_text(encoding="utf-8"))

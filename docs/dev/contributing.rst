@@ -120,7 +120,8 @@ form
 with the record and its current values. Fill in only what is wrong (an empty
 field keeps the current value) and say where in the paper the right value is.
 To report a doubt without proposing a value, choose *Only flag it for a
-verifier*.
+verifier*. When the record should not be used at all, choose *Propose to
+deprecate it*, and give the record that replaces it if there is one.
 
 The bot opens a pull request as for a new record, and the report shows by how
 much the normalised values change.

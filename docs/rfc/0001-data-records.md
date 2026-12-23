@@ -83,7 +83,7 @@ The blocks:
 | `reported` | the values as printed (below) |
 | `transformations` | ordered list (section 4) |
 | `note` | free text, kept short; anything structured gets a field |
-| `curation` | `status` (draft, verified), contributors, `verifications` (who, when, pull request, commit, note, the flags it resolved), open `flags`, `errata`. A verified record has no open flag. |
+| `curation` | `status` (draft, verified), contributors, `verifications` (who, when, pull request, commit, note, the flags it resolved), open `flags`, `errata`. A verified record has no open flag. `deprecated` (`reason`, `date`, optional `replaced_by`) marks a record that should not be used: it stays in the compiled JSON, and `htm.database` leaves it out. |
 
 ### `reported` forms
 

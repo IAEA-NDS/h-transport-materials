@@ -23,6 +23,8 @@ export interface Filters {
   /** how much the records shown disagree, at each temperature */
   spread: boolean;
   colour: Colouring;
+  /** also the records that should not be used any more */
+  deprecated: boolean;
   /** the state of the main branch, rather than the latest release */
   main: boolean;
   /** id of the record that is open */
@@ -41,6 +43,7 @@ export function everything(property: Property, properties: PropertyInfo[]): Filt
     mean: false,
     spread: false,
     colour: 'material',
+    deprecated: false,
     main: false,
     record: null
   };
@@ -78,6 +81,7 @@ export function parse(search: string, hash: string, properties: PropertyInfo[]):
   filters.mean = query.get('mean') === 'yes';
   filters.spread = query.get('spread') === 'yes';
   filters.colour = COLOURINGS.find((c) => c.id === query.get('colour'))?.id ?? 'material';
+  filters.deprecated = query.get('deprecated') === 'yes';
   filters.main = query.get('db') === 'main';
   filters.record = readRecord(hash);
   return filters;
@@ -107,6 +111,7 @@ export function format(filters: Filters, properties: PropertyInfo[]): string {
   if (filters.mean) add('mean', 'yes');
   if (filters.spread) add('spread', 'yes');
   if (filters.colour !== 'material') add('colour', filters.colour);
+  if (filters.deprecated) add('deprecated', 'yes');
   if (filters.main) add('db', 'main');
   // commas stay readable: they are allowed as they are
   const search = query.map(([k, v]) => `${k}=${encodeURIComponent(v).replaceAll('%2C', ',')}`).join('&');
@@ -119,6 +124,7 @@ export function matches(entry: Entry, f: Filters, except?: 'materials'): boolean
   const r = entry.record;
   const [from, to] = f.years;
   return (
+    (f.deprecated || !entry.deprecated) &&
     r.property === f.property &&
     (r.law ?? null) === f.law &&
     f.isotopes.includes(r.isotope) &&
@@ -141,6 +147,7 @@ export function reveal(f: Filters, entry: Entry): Filters {
     materials: f.materials.length ? add(f.materials, r.material) : [],
     isotopes: ISOTOPES.filter((i) => i === r.isotope || f.isotopes.includes(i)),
     years: [from === null ? null : Math.min(from, year), to === null ? null : Math.max(to, year)],
+    deprecated: f.deprecated || !!entry.deprecated,
     record: entry.id
   };
 }

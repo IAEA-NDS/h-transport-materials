@@ -70,8 +70,14 @@ export class Explorer {
     return this.filters.colour === 'material' ? `var(--series-${this.materialSlots.get(id) ?? 0})` : null;
   }
 
+  /** the records the filters choose from */
+  #offered = $derived.by(() => (this.filters.deprecated ? this.entries : this.entries.filter((e) => !e.deprecated)));
   properties = $derived.by(() =>
-    this.site.properties.map((p) => ({ ...p, n: this.entries.filter((e) => e.record.property === p.id).length }))
+    this.site.properties.map((p) => ({ ...p, n: this.#offered.filter((e) => e.record.property === p.id).length }))
+  );
+  /** the deprecated records the other filters would show: none, no switch to show them */
+  deprecated = $derived.by(
+    () => this.entries.filter((e) => e.deprecated && matches(e, { ...this.filters, deprecated: true })).length
   );
   menus = $derived.by(() => {
     const n = tally(this.entries.filter((e) => matches(e, this.filters, 'materials')).map((e) => e.record.material));
@@ -85,7 +91,7 @@ export class Explorer {
   });
   /** publication years of the whole database */
   years = $derived.by(() => {
-    const years = this.entries.map((e) => e.source.year);
+    const years = this.#offered.map((e) => e.source.year);
     return { first: Math.min(...years), last: Math.max(...years) };
   });
 

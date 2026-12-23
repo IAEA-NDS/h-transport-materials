@@ -14,6 +14,7 @@ the workflow posts on the issue.
 """
 
 import copy
+import datetime
 import difflib
 import json
 import re
@@ -80,7 +81,11 @@ MEANINGS = {
     "lowest and highest values": "min_max",
     "accuracy of the instruments": "instrument",
 }
-CHANGE_KINDS = {"Change the values": "change", "Only flag it for a verifier": "flag"}
+CHANGE_KINDS = {
+    "Change the values": "change",
+    "Only flag it for a verifier": "flag",
+    "Propose to deprecate it": "deprecate",
+}
 METHODS = list(typing.get_args(Method))
 OTHER_MATERIAL = "other (describe it in the notes)"
 EMPTY = ("", "_No response_", "None")
@@ -342,7 +347,9 @@ def change_record_form():
                 "Fill in only what is wrong: **an empty field keeps the current value**. Coming from the"
                 " [explorer](https://iaea-nds.github.io/h-transport-materials/), *Current values*"
                 " shows what HTM holds now. A wrong material, isotope or property needs a new record: say so"
-                " under *What is wrong* and choose *Only flag it*."
+                " under *What is wrong* and choose *Only flag it*. A record that should not be used at all"
+                " (wrong, not the property it claims, a duplicate, replaced by another one) can be deprecated:"
+                " it keeps its page, and leaves the default view of the explorer and of the Python package."
             ),
             _input("record", "Record", "The record id", "htm:W-D-H-frauenfelder1969", True),
             # GitHub does not prefill dropdowns from the address: the default is what the explorer asks for
@@ -354,6 +361,12 @@ def change_record_form():
                 render="yaml",
             ),
             _textarea("reason", "What is wrong, and where in the paper", required=True),
+            _input(
+                "replaced_by",
+                "Record to use instead",
+                "Only to deprecate a record, when another one replaces it",
+                "htm:W-D-H-frauenfelder1969",
+            ),
             _input("location", "Where in the paper", "Table, equation or figure", "Table 2"),
             _dropdown("law", "Law", LAWS),
             _dropdown("method", "Method", METHODS),
@@ -1168,6 +1181,37 @@ def _changed_meaning(r, rep, changes):
             u["meaning"] = meaning
 
 
+def _existing_record(text, label, data_dir):
+    """The id of a record of the data folder, from what was typed"""
+    record_id = text.strip("` ")
+    record_id = record_id if record_id.startswith("htm:") else "htm:" + record_id
+    stem = record_id.removeprefix("htm:")
+    stems = [p.stem for p in (Path(data_dir) / "records").glob("*.yaml")]
+    if stem not in stems:
+        close = difflib.get_close_matches(stem, stems, n=3)
+        raise ContributionError(
+            f"**{label}**: there is no record `{record_id}`."
+            + (f" Did you mean {', '.join(f'`htm:{c}`' for c in close)}?" if close else "")
+        )
+    return record_id
+
+
+def _deprecate(r, record_id, curation, reason, data_dir):
+    """Marks a record as deprecated. Its status, flags and verifications stay"""
+    if curation.get("deprecated"):
+        raise ContributionError(f"`{record_id}` is already deprecated: {curation['deprecated']['reason']}")
+    entry = {"reason": _oneline(reason), "date": datetime.date.today()}
+    instead = r.text("replaced_by", "Record to use instead")
+    if instead:
+        entry["replaced_by"] = _existing_record(instead, "Record to use instead", data_dir)
+        if entry["replaced_by"] == record_id:
+            raise ContributionError("**Record to use instead**: a record cannot replace itself.")
+        path = Path(data_dir) / "records" / f"{entry['replaced_by'].removeprefix('htm:')}.yaml"
+        if (yaml.safe_load(path.read_text(encoding="utf-8")).get("curation") or {}).get("deprecated"):
+            raise ContributionError(f"**Record to use instead**: `{entry['replaced_by']}` is deprecated too.")
+    curation["deprecated"] = entry
+
+
 def change_record(fields, data_dir=build.DATA_DIR, author=None, issue=None):
     """Builds the files of a change to a record from the fields of a change-record issue
 
@@ -1176,17 +1220,9 @@ def change_record(fields, data_dir=build.DATA_DIR, author=None, issue=None):
     """
     data_dir = Path(data_dir)
     r = _Reader(fields)
-    record_id = (r.text("record", "Record", required=True) or "").strip("` ")
-    record_id = record_id if record_id.startswith("htm:") else "htm:" + record_id
+    record_id = _existing_record(r.text("record", "Record", required=True) or "", "Record", data_dir)
     stem = record_id.removeprefix("htm:")
     path = data_dir / "records" / f"{stem}.yaml"
-    if not path.exists():
-        stems = [p.stem for p in (data_dir / "records").glob("*.yaml")]
-        close = difflib.get_close_matches(stem, stems, n=3)
-        raise ContributionError(
-            f"**Record**: there is no record `{record_id}`."
-            + (f" Did you mean {', '.join(f'`htm:{c}`' for c in close)}?" if close else "")
-        )
     kind = r.choice("kind", "What to do", CHANGE_KINDS, required=True)
     reason = r.text("reason", "What is wrong, and where in the paper", required=True)
     r.check()
@@ -1198,7 +1234,16 @@ def change_record(fields, data_dir=build.DATA_DIR, author=None, issue=None):
     flags = curation.setdefault("flags", [])
     changes, files, values_changed = [], {}, False
 
-    if kind == "flag":
+    if fields.get("replaced_by") and kind != "deprecate":
+        raise ContributionError(
+            "**Record to use instead** is only for a record to deprecate: choose *Propose to deprecate it*"
+            " under **What to do**, or empty the field."
+        )
+    if kind == "deprecate":
+        _deprecate(r, record_id, curation, reason, data_dir)
+        if not flags:
+            del curation["flags"]
+    elif kind == "flag":
         flags.append(f"issue #{issue}: {_oneline(reason)}")
     else:
         source = content["source"]
@@ -1320,21 +1365,35 @@ def change_record(fields, data_dir=build.DATA_DIR, author=None, issue=None):
         if curation.get("status") == "verified" and values_changed:
             flags.append(f"values changed through issue #{issue} after verification: verify again")
         flags.append(f"changed through issue #{issue} ({_oneline(reason)}): check against the paper")
-    if curation.get("status") == "verified":
+    if curation.get("status") == "verified" and kind != "deprecate":
         # a verified record has no open flag (models.Curation): it goes back to draft
         curation["status"] = "draft"
 
-    who = _who(author, fields.get("orcid"))
+    # contributed_by credits who made the record: not who proposes to stop using it
+    who = _who(author, fields.get("orcid")) if kind != "deprecate" else None
     if who and who not in curation.setdefault("contributed_by", []):
         curation["contributed_by"].append(who)
     if content == before:
         raise ContributionError("Nothing to change in the record.")
     _validate(content)
     files[f"records/{stem}.yaml"] = _dump(content)
-    db = _check_build(data_dir, files)
+    try:
+        db = _check_build(data_dir, files)
+    except ContributionError as e:
+        if kind == "deprecate":  # other records depend on this one: nothing the contributor can fix
+            raise ContributionError(e.problems, maintainer=True) from e
+        raise
     built = next(rec for rec in db["records"] if rec["id"] == record_id)
 
-    parts = [f"**{'Flag on' if kind == 'flag' else 'Change to'}** `{record_id}`.", f"**Reason**: {_oneline(reason)}"]
+    what = {"flag": "Flag on", "change": "Change to", "deprecate": "Proposal to deprecate"}[kind]
+    parts = [f"**{what}** `{record_id}`.", f"**Reason**: {_oneline(reason)}"]
+    if kind == "deprecate":
+        instead = curation["deprecated"].get("replaced_by")
+        parts.append(f"**Record to use instead**: {f'`{instead}`' if instead else 'none given'}")
+        parts.append(
+            "Merging deprecates the record: it keeps its id, its page and its values, but leaves `htm.database`"
+            " and the default view of the explorer."
+        )
     if changes:
         parts.append(
             "\n".join(["| Field | Before | After |", "| --- | --- | --- |"] + [f"| {a} | {b} | {c} |" for a, b, c in changes])
@@ -1350,7 +1409,7 @@ def change_record(fields, data_dir=build.DATA_DIR, author=None, issue=None):
         "The record report on the pull request gives the change in the normalised values."
         " A maintainer reviews and merges it."
     )
-    verb = "Flag" if kind == "flag" else "Change"
+    verb = {"flag": "Flag", "change": "Change", "deprecate": "Deprecate"}[kind]
     title = f"{verb} {record_id}" + (f" (issue #{issue})" if issue else "")
     return Contribution("change", record_id, title, "\n\n".join(parts), files)
 
@@ -1404,7 +1463,7 @@ def _from_issue(issue, data_dir, dry_run, fetch):
             [
                 c.summary,
                 _yaml_details(c.files),
-                VERIFY_HINT,
+                *([] if c.title.startswith("Deprecate ") else [VERIFY_HINT]),
                 f"Closes #{number}.",
                 f"Opened by the contribution bot from issue #{number}.",
             ]

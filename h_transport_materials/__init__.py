@@ -96,6 +96,9 @@ def get(record_id: str, path=None):
         D = htm.get("htm:W-D-H-frauenfelder1969")
         D.record["reported"]  # as published
 
+    A deprecated record, which should not be used any more, is returned with a
+    warning that says why and which record replaces it, if any.
+
     Args:
         record_id (str): the permanent record id
         path (str, optional): a compiled database file (e.g. attached to a
@@ -109,13 +112,16 @@ def get(record_id: str, path=None):
     return _get(record_id, path)
 
 
-def load(path=None):
+def load(path=None, include_deprecated=False):
     """Returns the record database as a PropertiesGroup.
 
     Args:
         path (str, optional): a compiled database file (e.g. attached to a
             GitHub release). Defaults to the one shipped with the package.
+        include_deprecated (bool, optional): also return the deprecated
+            records, which should not be used any more: ``htm.database`` leaves
+            them out. Defaults to False.
     """
     from .records.loader import properties
 
-    return properties(path)
+    return properties(path, include_deprecated)

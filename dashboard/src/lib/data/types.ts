@@ -6,6 +6,7 @@ export type { Material, Source, StoredRecord };
 export type Property = StoredRecord['property'];
 export type Law = NonNullable<StoredRecord['law']> | null;
 export type Isotope = StoredRecord['isotope'];
+export type Deprecation = NonNullable<StoredRecord['curation']['deprecated']>;
 
 interface Value<T = number> {
   value: T;
@@ -70,7 +71,9 @@ export interface Database {
 }
 
 export interface Counts {
+  /** without the deprecated ones, counted apart */
   records: number;
+  deprecated?: number;
   materials: number;
   sources: number;
   with_points: number;

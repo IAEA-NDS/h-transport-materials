@@ -6,6 +6,7 @@
   import { jsonLd, title } from '#lib/metadata.ts';
   import Citation from '#lib/components/Citation.svelte';
   import ContributeLinks from '#lib/components/ContributeLinks.svelte';
+  import Deprecated from '#lib/components/Deprecated.svelte';
   import Plot from '#lib/components/Plot.svelte';
   import RecordDetails from '#lib/components/RecordDetails.svelte';
   import type { PageProps } from './$types';
@@ -15,6 +16,7 @@
   const yaml = $derived(`${data.repository}/blob/${data.ref}/data/records/${entry.file}.yaml`);
   const name = $derived(title(entry, property));
   let inverse = $state(true);
+  const page = (id: string) => resolve('/records/[id]', { id: id.replace(/^htm:/, '') });
 </script>
 
 <svelte:head>
@@ -28,6 +30,7 @@
   <p><a href="{resolve('/')}#{entry.id}">Show it among the other records of {entry.material}</a></p>
   <h1>{entry.label}</h1>
   <p class="what">{property.label}, {entry.material}, {entry.record.isotope}</p>
+  {#if entry.deprecated}<Deprecated deprecated={entry.deprecated} link={page} />{/if}
   <Citation {entry} all />
 
   {#if data.difference}
@@ -43,7 +46,7 @@
 
   <div class="columns">
     <div class="details">
-      <RecordDetails {entry} inPackage link={(id) => resolve('/records/[id]', { id: id.replace(/^htm:/, '') })} />
+      <RecordDetails {entry} inPackage link={page} />
     </div>
     <div class="figure">
       <Plot

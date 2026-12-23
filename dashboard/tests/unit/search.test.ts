@@ -43,7 +43,8 @@ test('every word has to be found, in any order', () => {
 
 test('a symbol is a whole word, and its material comes first', () => {
   for (const [symbol, material] of [['W', 'tungsten'], ['Be', 'beryllium'], ['V', 'vanadium'], ['C', 'graphite']]) {
-    const n = db.records.filter((r) => r.material === material).length;
+    // the deprecated records come after all the others
+    const n = db.records.filter((r) => r.material === material && !r.curation.deprecated).length;
     const first = search(all, symbol!).slice(0, n);
     expect(new Set(first.map((r) => r.entry.record.material)), symbol).toEqual(new Set([material]));
   }

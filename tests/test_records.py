@@ -530,6 +530,47 @@ def test_derived_product(data_copy):
     assert records["htm:W-P-H-esteban2001"]["htm_assumptions"][0]["op"] == "derived"
 
 
+def _deprecate(data_dir, record_id, **deprecated):
+    path = data_dir / "records" / f"{record_id.removeprefix('htm:')}.yaml"
+    content = yaml.safe_load(path.read_text(encoding="utf-8"))
+    content["curation"]["deprecated"] = {"reason": "a test", "date": "2026-12-23", **deprecated}
+    path.write_text(yaml.safe_dump(content), encoding="utf-8")
+
+
+def test_a_deprecated_record_is_still_built(data_copy):
+    before = {r["id"]: r for r in build.build(data_copy)["records"]}[ESTEBAN_D]
+    _deprecate(data_copy, ESTEBAN_D, replaced_by=ESTEBAN_S)
+    after = {r["id"]: r for r in build.build(data_copy)["records"]}[ESTEBAN_D]
+    assert after["normalized"] == before["normalized"]
+    assert after["curation"]["status"] == before["curation"]["status"]
+    assert after["curation"]["deprecated"] == {"reason": "a test", "date": "2026-12-23", "replaced_by": ESTEBAN_S}
+
+
+@pytest.mark.parametrize(
+    "deprecated,message",
+    [
+        ({"reason": " "}, "say why"),
+        ({"replaced_by": "nobody2000"}, "is not a record id"),
+        ({"replaced_by": "htm:W-D-H-nobody2000"}, "there is no record"),
+        ({"replaced_by": ESTEBAN_D}, "is deprecated too"),
+    ],
+)
+def test_invalid_deprecation_rejected(data_copy, deprecated, message):
+    _deprecate(data_copy, ESTEBAN_D, **deprecated)
+    with pytest.raises(build.BuildError, match=message):
+        build.build(data_copy)
+
+
+def test_no_record_in_use_is_computed_from_a_deprecated_one(data_copy):
+    derived = "htm:W-P-H-esteban2001"
+    _add(data_copy, _derived(derived, "permeability", [(ESTEBAN_D, 1), (ESTEBAN_S, 1)], law="sieverts"))
+    _deprecate(data_copy, ESTEBAN_D)
+    with pytest.raises(build.BuildError, match="computed from deprecated records"):
+        build.build(data_copy)
+    _deprecate(data_copy, derived)
+    build.build(data_copy)
+
+
 def test_record_without_curation_rejected(data_copy):
     """Every record states its status: a record file with no curation block does not build"""
     path = data_copy / "records" / "W-D-H-esteban2001.yaml"

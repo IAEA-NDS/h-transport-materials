@@ -10,8 +10,13 @@ async function open(page: Page, view = '') {
 const card = async (page: Page, name: string) =>
   Number(await page.locator('.cards div', { has: page.getByText(name, { exact: true }) }).locator('dd').textContent());
 const address = (page: Page) => page.evaluate(() => location.search);
-const database = async (page: Page) =>
-  (await (await page.request.get('htm-data.json')).json()) as { records: { material: string; isotope: string }[] };
+/** the records counted: not the deprecated ones */
+const database = async (page: Page) => {
+  const db = (await (await page.request.get('htm-data.json')).json()) as {
+    records: { material: string; isotope: string; curation: { deprecated?: object | null } }[];
+  };
+  return { records: db.records.filter((r) => !r.curation.deprecated) };
+};
 
 test('the statistics page is in the header of every page and reads without scripts', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });

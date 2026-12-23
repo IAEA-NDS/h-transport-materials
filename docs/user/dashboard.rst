@@ -29,6 +29,10 @@ Materials
 Publication year
     The first and the last year, both included. Either can be left empty.
 
+Show deprecated
+    Adds the records that should not be used any more (see :doc:`records`). It
+    appears when the other choices include such records.
+
 The plot shows each record over the temperature range of its source, with the
 experimental points where the record has some. The horizontal axis can be the
 temperature or 1000/T. The line style gives the isotope, and *Colour by*
@@ -170,6 +174,8 @@ default value.
      - ``yes`` shows the mean
    * - ``spread``
      - ``yes`` shows the spread
+   * - ``deprecated``
+     - ``yes`` shows the deprecated records too
    * - ``db``
      - ``main`` shows the state of the ``main`` branch
 

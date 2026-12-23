@@ -26,7 +26,8 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 # 0.3.0: a record is a draft or verified; a problem is an open flag of the record
 # 0.4.0: uncertainties say what they mean (`meaning` is required, and `std` and
 #        `range` are no longer a `kind`); error bars on data points
-SCHEMA_VERSION = "0.4.0"
+# 0.5.0: a record can be deprecated (`curation.deprecated`)
+SCHEMA_VERSION = "0.5.0"
 
 PropertyName = Literal[
     "diffusivity",
@@ -375,6 +376,32 @@ class Verification(_Strict):
     resolved_flags: list[str] = Field([], description="the flags open when it was verified")
 
 
+class Deprecation(_Strict):
+    """Why a record should not be used any more. Ids are permanent, so it stays
+    in the database: it is only left out of what is shown by default"""
+
+    reason: str = Field(
+        min_length=1,
+        description="why the record should not be used: wrong, not the property it claims, a duplicate, replaced",
+    )
+    date: datetime.date
+    replaced_by: str | None = Field(None, description="id of the record to use instead")
+
+    @field_validator("reason")
+    @classmethod
+    def _says_why(cls, v):
+        if not v.strip():
+            raise ValueError("say why the record is deprecated")
+        return v
+
+    @field_validator("replaced_by")
+    @classmethod
+    def _is_an_id(cls, v):
+        if v is not None and not ID_PATTERN.match(v):
+            raise ValueError(f"{v!r} is not a record id")
+        return v
+
+
 class Curation(_Strict):
     status: Literal["draft", "verified"] = "draft"
     contributed_by: list[str] = []
@@ -385,6 +412,9 @@ class Curation(_Strict):
         [], description="open questions a verifier must resolve against the PDF"
     )
     errata: list[str] = []
+    deprecated: Deprecation | None = Field(
+        None, description="set when the record should not be used; its status and verifications stay as they are"
+    )
     migrated_from: str | None = Field(
         None, description="file:line of the property_database entry it was migrated from"
     )

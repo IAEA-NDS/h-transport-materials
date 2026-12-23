@@ -10,6 +10,7 @@
   import X from '@lucide/svelte/icons/x';
   import Citation from './Citation.svelte';
   import ContributeLinks from './ContributeLinks.svelte';
+  import Deprecated from './Deprecated.svelte';
   import RecordDetails from './RecordDetails.svelte';
 
   interface Props {
@@ -48,6 +49,8 @@
     </div>
     <button class="button close" type="button" onclick={onclose} aria-label="Close" title="Close"><X size={18} /></button>
   </div>
+
+  {#if entry.deprecated}<Deprecated deprecated={entry.deprecated} link={(id) => `#${id}`} />{/if}
 
   <Citation {entry} />
 
