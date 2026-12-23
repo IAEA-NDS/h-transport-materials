@@ -31,7 +31,10 @@ curation:
   status: draft
   flags:
   - 'migrated automatically: check the values, method and location against the paper'
-  - 'not a bulk diffusivity: in-plane diffusion of the H2 molecule between two perfect graphene layers
-    (classical MD); candidate for deprecation'
   - 'two regimes (above and below about 155 K) fitted with one Arrhenius law; the paper gives two fits'
   migrated_from: h_transport_materials/property_database/carbon.py:80
+  deprecated:
+    reason: >-
+      not a bulk diffusivity of hydrogen in graphite: in-plane diffusion of the H2 molecule between two perfect
+      graphene layers (classical molecular dynamics).
+    date: '2026-12-23'

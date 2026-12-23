@@ -28,6 +28,9 @@ curation:
   status: draft
   flags:
   - 'migrated automatically: check the values, method and location against the paper'
-  - 'wrong material: surface diffusion of H2 on one graphene sheet, filed under graphite; HTM has no graphene
-    material; candidate for deprecation'
   migrated_from: h_transport_materials/property_database/carbon.py:93
+  deprecated:
+    reason: >-
+      wrong material: surface diffusion of the H2 molecule on a single graphene sheet (classical molecular
+      dynamics), not a diffusivity of hydrogen in graphite.
+    date: '2026-12-23'
