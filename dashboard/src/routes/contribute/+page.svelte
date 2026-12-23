@@ -2,7 +2,7 @@
   // The contribution wizard: step by step, it fills the new-record issue form of
   // the repository, then opens it on GitHub. The bot reads that issue as any
   // other and opens a pull request; the wizard itself writes nothing.
-  import { onMount, untrack } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import { resolve } from '$app/paths';
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -14,6 +14,7 @@
   import { loadContribute, loadDatabase, loadMain, loadSite } from '#lib/data/load.ts';
   import type { ContributeData, SiteData } from '#lib/data/types.ts';
   import type { Dataset } from '#lib/overlay.ts';
+  import { newFigure } from '#lib/digitize.ts';
   import { energy, number } from '#lib/format.ts';
   import {
     cleanDoi,
@@ -37,6 +38,7 @@
     type Draft,
     type Paper
   } from '#lib/wizard.ts';
+  import Digitizer from '#lib/components/Digitizer.svelte';
   import HelpLink from '#lib/components/HelpLink.svelte';
   import Plot from '#lib/components/Plot.svelte';
   import type { PageProps } from './$types';
@@ -155,6 +157,14 @@
     if (file) draft.points = await file.text();
   }
 
+  /** the figure the points are read from: kept while the page is open, whatever the step */
+  let figure = $state(newFigure());
+  function forgetFigure() {
+    if (figure.url) URL.revokeObjectURL(figure.url);
+    figure = newFigure();
+  }
+  onDestroy(forgetFigure);
+
   // ---- moving between steps ----
   const now = $derived(form && site ? problems(step, draft, form, site.properties) : []);
   let heading = $state<HTMLElement>();
@@ -180,6 +190,7 @@
   }
   function startAgain() {
     draft = { method: 'unknown', t_unit: 'K', x_axis: 'T (K)', y_scale: 'the value' };
+    forgetFigure();
     step = 0;
     tried = -1;
   }
@@ -373,6 +384,10 @@
                 <span>or choose a file</span>
                 <input type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" onchange={(e) => readFile(e.currentTarget.files?.[0])} />
               </label>
+              <div class="field">
+                <Digitizer bind:figure xAxes={f('x_axis')?.options ?? []} rows={table.rows.length} onuse={(read) => Object.assign(draft, read)} />
+                <small>Click the points on a screenshot of the figure. For a figure with many points, <a href="https://automeris.io/WebPlotDigitizer" rel="external">WebPlotDigitizer</a> does more.</small>
+              </div>
               {#if draft.points?.trim()}
                 <p class="quiet small" aria-live="polite">
                   {table.rows.length} {table.rows.length === 1 ? 'row' : 'rows'} of {width} numbers{table.skipped ? `, ${table.skipped} ${table.skipped === 1 ? 'line' : 'lines'} left out` : ''}.
@@ -513,7 +528,7 @@
       </div>
     </section>
     <p class="quiet small aside">
-      The paper is looked up at Crossref from your browser; nothing else leaves this page until you open the form. What you type stays in this tab.
+      The paper is looked up at Crossref from your browser; nothing else leaves this page until you open the form. What you type, and a figure you read points from, stay in this tab.
       Prefer GitHub's own form? <a href="{site.repository}/issues/new?template=new-record.yml" rel="external">Open it empty</a>.
     </p>
   {:else if !error}
@@ -609,6 +624,9 @@
     gap: 4px;
     max-width: 640px;
     margin: 0 0 14px;
+  }
+  .field > :global(.button) {
+    align-self: flex-start;
   }
   .field > span {
     font-weight: 600;

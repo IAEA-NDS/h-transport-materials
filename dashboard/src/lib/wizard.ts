@@ -104,9 +104,9 @@ export const givesLaw = (draft: Draft) => draft.form === FORM.law || draft.form 
 export const givesPoints = (draft: Draft) => draft.form === FORM.points || draft.form === FORM.both;
 const LET_HTM_DECIDE = /^Let HTM decide/;
 
-/** Rows of points as the preview reads them, and the width of the table */
+/** Rows of points as the preview reads them: NaN where a point has no error bar (-) */
 export function pointRows(text: string): { rows: number[][]; skipped: number } {
-  const t = readTable(text);
+  const t = readTable(text, true);
   return { rows: t.rows, skipped: t.skipped.length };
 }
 

@@ -200,33 +200,6 @@
     stroke: var(--ink);
     stroke-width: 1.8;
   }
-  :global(.dialog-overlay) {
-    position: fixed;
-    z-index: 50;
-    inset: 0;
-    background: rgb(0 0 0 / 0.35);
-  }
-  :global(.dialog) {
-    position: fixed;
-    z-index: 51;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    gap: 12px;
-    width: min(560px, 100vw - 32px);
-    max-height: calc(100vh - 32px);
-    overflow-y: auto;
-    padding: 20px 22px;
-    border: 1px solid var(--rule);
-    border-radius: 6px;
-    background: var(--raised);
-    box-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
-    transform: translate(-50%, -50%);
-  }
-  :global(.dialog-title) {
-    font-size: 18px;
-    font-weight: 600;
-  }
   .paste {
     display: flex;
     justify-content: space-between;

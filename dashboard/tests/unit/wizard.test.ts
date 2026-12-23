@@ -13,6 +13,7 @@ import {
   MAX_ADDRESS,
   paper,
   parseNumber,
+  pointRows,
   preview,
   problems,
   title,
@@ -171,4 +172,13 @@ test('the explorer and the records open the wizard on what they know', () => {
   expect(fromAddress(address, form, data)).toEqual({ property: 'Solubility', law: "Henry's law (pressure)", material: 'tungsten', isotope: 'D' });
   expect(fromAddress('?property=diffusivity&material=unobtainium&isotope=X', form, data)).toEqual({ property: 'Diffusivity' });
   expect(fromAddress('?doi=10.1116/1.1492699&method=tds', form, data)).toEqual({ doi: '10.1116/1.1492699', method: 'tds' });
+});
+
+test('a dash is an error bar that is not there: the row is still counted and drawn', () => {
+  const text = '1.1, 1e-8, -, -\n1.5, 1e-9, 5e-10, 2e-9';
+  expect(pointRows(text)).toEqual({ rows: [[1.1, 1e-8, NaN, NaN], [1.5, 1e-9, 5e-10, 2e-9]], skipped: 0 });
+  const draft: Draft = { ...frauenfelder, form: FORM.points, points: text, x_axis: '1000/T (1/K)', y_unit: 'm^2/s' };
+  expect(preview(draft, form, data.properties).points?.T).toHaveLength(2);
+  // a dash instead of a value is not a point
+  expect(pointRows('1.1, -\n1.5, 1e-9').skipped).toBe(1);
 });

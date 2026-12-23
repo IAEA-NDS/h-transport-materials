@@ -267,6 +267,9 @@ is `dev`.
   `data/contribute.json` (`contribution` in `pages/build.py`): it never has
   its own copy of them. A unit it offers is converted for its preview with
   the factor the bot and the build give it; a test checks they agree.
+  Its figure digitizer (`digitize.ts`, `Digitizer.svelte`) only fills the
+  fields of the points: the image never leaves the browser and its
+  calibration is not stored.
   "Propose a change" opens `change-record.yml`, prefilled through the URL
   (`contribute.prefill_change`). Its one prefilled dropdown, *What to do*,
   shows "Change the values" by default instead; a test checks that the two
