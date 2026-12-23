@@ -1,0 +1,30 @@
+id: htm:Be-D-T-causey1990
+property: diffusivity
+material: beryllium
+isotope: T
+method: ion-implantation
+sample:
+  form: 0.5 mm thick
+source:
+  doi: 10.1016/0022-3115(90)90122-4
+  location: Table 1
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 3.0e-07
+    unit: cm^2/s
+  act_energy:
+    value: 0.19
+    unit: eV/particle
+    unit_as_printed: eV
+  range:
+    value:
+    - 673.0
+    - 823.0
+    unit: K
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - 'submitted through issue #430: check the values, units and location against the paper'
