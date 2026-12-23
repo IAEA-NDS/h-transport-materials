@@ -1,0 +1,51 @@
+id: htm:CuCrZr-D-D-anderl1999-b
+property: diffusivity
+material: cucrzr
+isotope: D
+method: time-lag
+sample:
+  form: >-
+    AMPCOLOY 972 bar stock (98.7% Cu, 1.1% Cr, 0.1% Zr), disc 2.54 cm in diameter and 0.064 cm thick,
+    mechanically polished to a mirror finish
+source:
+  doi: 10.1016/S0022-3115(98)00878-2
+  location: Fig. 3 (squares, CuCrZr-LT)
+reported:
+  form: points
+  file: CuCrZr-D-D-anderl1999-b.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: m**2 * s**-1
+    scale: log10
+  digitised_from: Fig. 3 (squares, CuCrZr-LT)
+note: >-
+  Effective diffusivity from the permeation lag time (Eq. 1, 2 t_l = L2 / (pi2 D)) at the start of the
+  implantation of a 3 keV D3+ beam (5e19 to 7e19 D/m2/s). htm:CuCrZr-D-D-anderl1999 is the law the authors
+  fitted to the decay of the permeation after the beam is stopped, in the same experiments; they find the
+  two in reasonable agreement. The paper draws a line through these points without printing its parameters:
+  read from the figure, it is 0.024 m2/s and 1.23 eV, the same as the HTM fit. The authors suggest that
+  trapping at alloying elements such as Zr lowers the diffusivity. They also determined lag-time diffusivities
+  for OFHC copper (Cu-LT in Fig. 3), which HTM does not hold because they consider that the lag time may
+  be unacceptable for this material.
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-23
+    pr: 427
+    commit: 719afc4df40fe575ed8f4f2615c124a6bcddc6b5
+    note: 'Checked against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'digitised from Fig. 3 (squares): the symbols near 731 K and 697 K overlap (two squares read at
+      each), check a few points'
