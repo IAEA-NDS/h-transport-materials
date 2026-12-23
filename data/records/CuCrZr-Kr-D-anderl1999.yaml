@@ -48,8 +48,17 @@ note: >-
   the one of the abstract (700 to 800 K); the experiments on CuCrZr were done from 700 to 780 K
   (section 3).
 curation:
-  status: draft
-  flags:
-  - 'migrated automatically: check the values, method and location against the paper'
-  - 'digitised from Fig. 4 (filled circles, CuCrZr (TMAP4)): check a few points'
+  status: verified
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-23
+    pr: 427
+    commit: 719afc4df40fe575ed8f4f2615c124a6bcddc6b5
+    note: 'Checked against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'migrated automatically: check the values, method and location against the paper'
+    - 'digitised from Fig. 4 (filled circles, CuCrZr (TMAP4)): check a few points'
   migrated_from: h_transport_materials/property_database/cucrzr/cucrzr.py:107
