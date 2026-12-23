@@ -16,6 +16,8 @@ const found = (pieces: Piece[]) => pieces.filter(([, hit]) => hit).map(([text]) 
 
 test('every record is found by its identifier, first', () => {
   for (const r of db.records) expect(ids(r.id)[0], r.id).toBe(r.id);
+  // also without "htm:", and when it is deprecated and its replacement names it
+  for (const r of db.records) expect(ids(r.id.replace('htm:', ''))[0], r.id).toBe(r.id);
 });
 
 test('a DOI is found, also as a link', () => {

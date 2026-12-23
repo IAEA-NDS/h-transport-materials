@@ -61,6 +61,10 @@ EXPECTED_DIFFERENCES = {
     "htm:Al2O3-D-T-fowler1977-b": {"range": True, "value_ratio": (0.73, 1.50)},
     "htm:Al2O3-D-T-fowler1977-c": {"range": True, "value_ratio": (1.00, 1.03)},
     "htm:Al2O3-D-T-fowler1977-d": {"range": True, "value_ratio": (0.65, 1.23)},
+    # Forcey 1988: the printed Sieverts' constants (Eqs. 13 and 16) disagree with the points of
+    # Fig. 6 and with permeability / diffusivity by a factor of about 3: HTM refits the points.
+    # htm:RAFM-S-H-forcey1988 (Eq. 16) is deprecated: htm:DIN14914-S-H-forcey1988 replaces it
+    "htm:SS316L-S-H-forcey1988": {"value_ratio": (0.29, 0.33)},
 }
 
 
@@ -126,7 +130,10 @@ def test_equivalence_with_current_database(group, manifest):
             ratio = (new.value(T) / old.value(T)).to("dimensionless").magnitude
             low, high = difference["value_ratio"]
             assert low <= ratio.min() and ratio.max() <= high, new.record_id
-            assert new_range != pytest.approx(old_range), new.record_id
+            if difference.get("range"):
+                assert new_range != pytest.approx(old_range), new.record_id
+            else:
+                assert new_range == pytest.approx(old_range, rel=1e-12), new.record_id
             continue
 
         assert new.pre_exp.to(old.pre_exp.units).magnitude == pytest.approx(

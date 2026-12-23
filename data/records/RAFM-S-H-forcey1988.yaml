@@ -26,3 +26,11 @@ curation:
   flags:
   - 'migrated automatically: check the values, method and location against the paper'
   migrated_from: h_transport_materials/property_database/rafm_steel.py:36
+  deprecated:
+    reason: >-
+      wrong material: the heat-treated reference cast 1.4914 of Forcey et al. is the modified 1.4914 (MANET)
+      martensitic steel, not a reduced activation steel; and Eq. 16 (1.29 mol m-3 Pa-1/2) is about 3 times
+      the Sieverts' constants of Fig. 6 and of permeability / diffusivity in the same paper: the replacement
+      fits the points of Fig. 6.
+    date: '2026-12-23'
+    replaced_by: htm:DIN14914-S-H-forcey1988

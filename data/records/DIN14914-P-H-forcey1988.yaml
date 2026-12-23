@@ -1,0 +1,67 @@
+id: htm:DIN14914-P-H-forcey1988
+property: permeability
+law: sieverts
+material: din_1_4914
+isotope: H
+method: gas-permeation
+sample:
+  form: >-
+    reference 1.4914 martensitic steel (KfK): 0.17 C, 10.5 Cr, 0.85 Ni, 0.55 Mo, 0.25 V, 0.20 Nb wt.%,
+    low N, bal. Fe; 1 mm sheet austenitised at 1075 C for 0.5 h, air cooled, tempered at 700 C for 2 h;
+    discs 48 mm in diameter
+source:
+  doi: 10.1016/0022-3115(88)90038-4
+  location: Eq. 14, Fig. 4 (plus signs)
+reported:
+  form: points
+  file: DIN14914-P-H-forcey1988.csv
+  x:
+    column: 0
+    quantity: temperature
+    unit: degC
+  y:
+    column: 1
+    quantity: value
+    unit: mol * m**-1 * s**-1 * Pa**-0.5
+    scale: log10
+  digitised_from: Fig. 4 (plus signs)
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 2.92e-08
+      unit: mol * m**-1 * s**-1 * Pa**-0.5
+    act_energy:
+      value: 43100
+      unit: J * mol**-1
+    range:
+      value:
+      - 250
+      - 600
+      unit: degC
+    location: Eq. 14
+note: >-
+  heat-treated reference cast 1.4914 martensitic steel, the modified 1.4914 proposed for NET (abstract). The permeation rate of 1.4914 varies as p^0.6,
+  not p^0.5, between 2.7e2 and 1e5 Pa (Fig. 7, 250 and 400 C): the paper still gives a Sieverts permeability.
+  The hydrogen points of Fig. 8 for the same steel are 1.16 to 1.26 times these. Deuterium: htm:DIN14914-P-D-forcey1988.
+  Gas permeation through discs sealed with gold O-rings, H2 from a titanium hydride store upstream (1.33e2
+  to 1e5 Pa for 316L, 2.7e2 to 1e5 Pa for 1.4914), pressure rise in a 1.5e-4 m3 downstream volume; every
+  50 C from 250 to 600 C. Permeability from the steady state, diffusivity from the time lag (Eq. 7, t
+  = d2/6D), Sieverts' constant K = permeability / diffusivity. Points digitised from the scanned figure,
+  corrected for the slight rotation of the scan; the temperatures are the nominal 50 C steps (they fall
+  within 6 K of the figure).
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-23
+    pr: 426
+    commit: a99af8bc8e2b11d700050afcf990fc362cc1159f
+    note: 'Verified against the paper figures/equations. In this paper, there is an error (maybe a power
+      of ten ommission) in the solubilities reported in equations, so we keep the HTM refit.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'digitised from Fig. 4 (plus signs) of a scanned paper: check a few points'
