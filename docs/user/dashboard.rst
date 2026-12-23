@@ -11,8 +11,9 @@ The *Help* page of the website answers the most frequent questions.
 Guided tour
 -----------
 
-*Take the tour*, above the plot, explains the explorer in seven steps, on the
-example of the diffusivity of hydrogen in tungsten. The view the reader had
+*Take the tour*, at the top of the page, explains the explorer step by step, on the
+example of the diffusivity of hydrogen in tungsten: reading the plot, opening a
+record, loading it in Python, downloading the data and contributing. The view the reader had
 comes back at the end. The first visits show an invitation, until it is closed
 or the tour is taken; an address that describes a view never shows it.
 

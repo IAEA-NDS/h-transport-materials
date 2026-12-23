@@ -61,7 +61,11 @@
       if (!target) return;
       fits = current.side === 'left' || target.offsetHeight + CARD <= innerHeight;
       // the card goes above a target at the bottom of the screen, or below one at the top
-      const block = !pinned && current.side === 'top' ? 'end' : 'start';
+      let block: ScrollLogicalPosition = !pinned && current.side === 'top' ? 'end' : 'start';
+      if (pinned && current.low) block = 'end'; // the card is at the top
+      // a part of the record panel: the panel scrolls, the page has no need to
+      if (!pinned && current.side === 'left') block = 'nearest';
+      if (name === 'record') target.scrollTop = 0; // when coming back from its end
       target.scrollIntoView({
         block,
         behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
@@ -124,7 +128,7 @@
 <Popover.Root open>
   <Popover.Portal>
     {#if pinned}
-      <Popover.ContentStatic class="tour-card fixed" {...behaviour}>{@render card()}</Popover.ContentStatic>
+      <Popover.ContentStatic class="tour-card fixed{current.low ? ' high' : ''}" {...behaviour}>{@render card()}</Popover.ContentStatic>
     {:else}
       <Popover.Content
         class="tour-card"
@@ -177,6 +181,10 @@
     bottom: 12px;
     left: 50%;
     translate: -50% 0;
+  }
+  :global(.tour-card.fixed.high) {
+    top: 12px;
+    bottom: auto;
   }
   h2 {
     margin-bottom: 4px;

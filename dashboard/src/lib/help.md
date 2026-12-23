@@ -59,7 +59,7 @@ See [Uncertainties](site:docs/user/records.html#uncertainties).
 
 ## Is there a guided tour? {#tour}
 
-Yes: [take the tour](site:?tour=yes). In seven steps and about a minute, it shows how to choose records, read the plot, and trace a value to its paper. It uses an example, then gives you back the view you had. "Take the tour", above the plot, starts it at any time; Escape ends it.
+Yes: [take the tour](site:?tour=yes). In about two minutes, it shows how to choose records, read the plot, trace a value to its paper, load a record in Python, download the data and contribute. It uses an example, then gives you back the view you had. "Take the tour", at the top of the explorer, starts it at any time; Escape ends it.
 
 ## How do I find a record? {#search}
 

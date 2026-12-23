@@ -23,9 +23,9 @@
   <link rel="icon" href={asset('favicon.svg')} />
 </svelte:head>
 
-<header data-tour="site">
+<header>
   <a class="name" href={resolve('/')}>H-Transport Materials</a>
-  <nav aria-label="Site">
+  <nav aria-label="Site" data-tour="site">
     <a href={resolve('/')} aria-current={page.route.id === '/' ? 'page' : undefined}>Explorer</a>
     <a href={resolve('/statistics')} aria-current={page.route.id === '/statistics' ? 'page' : undefined}>Statistics</a>
     <a href={resolve('/help')} aria-current={page.route.id === '/help' ? 'page' : undefined}>Help</a>
@@ -34,13 +34,13 @@
   <div class="end">
     <Search />
     <ThemeButton />
-    <a class="button" href={resolve('/contribute')} aria-current={page.route.id === '/contribute' ? 'page' : undefined}><Plus />Contribute a record</a>
+    <a class="button" data-tour="contribute" href={resolve('/contribute')} aria-current={page.route.id === '/contribute' ? 'page' : undefined}><Plus />Contribute a record</a>
   </div>
 </header>
 
 <main>{@render children()}</main>
 
-<footer>
+<footer data-tour="database">
   <span>
     {data.released ? 'Database release' : 'Development build'} <b>{data.version}</b> · dashboard {__DASHBOARD_VERSION__} · built
     from <code>{data.site}</code>

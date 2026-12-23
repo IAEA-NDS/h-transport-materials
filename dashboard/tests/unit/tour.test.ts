@@ -18,7 +18,8 @@ test('the steps link to questions of the help page', () => {
 test('the view of a step is complete and changes only what the step says', () => {
   const example = { ...everything('diffusivity', properties), materials: ['tungsten'], isotopes: ['H'], main: true };
   for (const step of STEPS) expect(tourView(step, properties, true)).toEqual({ ...example, ...step.view });
-  expect(STEPS.filter((s) => s.target === 'record').map((s) => s.view?.record)).toEqual([EXAMPLE]);
+  // the parts of the record panel need a record that is open
+  for (const s of STEPS) expect(s.view?.record === EXAMPLE, s.target).toBe(['record', 'python', 'change'].includes(s.target));
 });
 
 test('the request for the tour is taken out of the address', () => {

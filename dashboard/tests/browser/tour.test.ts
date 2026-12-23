@@ -6,7 +6,11 @@ const TITLES = [
   ['tools', 'See how much papers disagree'],
   ['table', 'The same records as a table'],
   ['record', 'Trace a value to its paper'],
-  ['heading', 'Download or share'],
+  ['python', 'Use a record in Python'],
+  ['change', 'Correct a record'],
+  ['heading', 'Download or share a selection'],
+  ['database', 'Download the whole database'],
+  ['contribute', 'Add a missing paper'],
   ['site', 'Go further']
 ] as const;
 
@@ -21,6 +25,17 @@ async function shows(page: Page, k: number) {
   await expect(card(page)).toContainText(`${k + 1} of ${TITLES.length}`);
   await expect(page.locator(`[data-tour="${target}"]`)).toBeInViewport();
   await expect(card(page)).toBeInViewport({ ratio: 0.99 });
+  if (['tools', 'python', 'change', 'heading', 'database', 'contribute', 'site'].includes(target)) {
+    // small enough to be seen whole, next to the card
+    await expect(async () => {
+      const [a, b] = [await page.locator(`[data-tour="${target}"]`).boundingBox(), await card(page).boundingBox()];
+      const height = page.viewportSize()!.height;
+      expect(a!.y, target).toBeGreaterThanOrEqual(-1);
+      expect(a!.y + a!.height, target).toBeLessThanOrEqual(height + 1);
+      const apart = a!.y + a!.height <= b!.y || b!.y + b!.height <= a!.y || a!.x + a!.width <= b!.x || b!.x + b!.width <= a!.x;
+      expect(apart, `the card hides ${target}`).toBe(true);
+    }).toPass({ timeout: 4000 });
+  }
 }
 
 test('the invitation is shown until it is closed, and not on a link to a view', async ({ page }) => {
@@ -48,7 +63,7 @@ for (const [screen, viewport] of [
   test(`every step shows what it explains (${screen})`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('./');
-    await page.getByRole('button', { name: 'Take a one-minute tour' }).click();
+    await page.getByRole('button', { name: 'Take a two-minute tour' }).click();
     await expect(page.getByText('New to the explorer?')).toBeHidden();
     for (let k = 0; k < TITLES.length; k++) {
       await shows(page, k);

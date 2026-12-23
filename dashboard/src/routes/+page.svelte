@@ -135,11 +135,13 @@
   {@const focused = shown.find((e) => e.id === (hovered ?? current?.id))}
   {#if inviting}
     <p class="invitation">
-      <span>New to the explorer? <button class="link" type="button" onclick={startTour}>Take a one-minute tour</button></span>
+      <span>New to the explorer? <button class="link" type="button" onclick={startTour}>Take a two-minute tour</button></span>
       <button class="dismiss" type="button" onclick={closeInvitation} aria-label="Close the invitation" title="Close"><X /></button>
     </p>
   {/if}
-  <VersionBar {explorer} />
+  <VersionBar {explorer}>
+    <button class="link tour" type="button" bind:this={startButton} onclick={startTour}>Take the tour</button>
+  </VersionBar>
   <FilterBar {explorer} />
 
   {#if explorer.missing}
@@ -185,7 +187,6 @@
             <button type="button" aria-pressed={filters.inverse} onclick={() => (filters.inverse = true)}>1000/T</button>
             <button type="button" aria-pressed={!filters.inverse} onclick={() => (filters.inverse = false)}>T</button>
           </div>
-          <button class="link" type="button" bind:this={startButton} onclick={startTour}>Take the tour</button>
         </div>
       </div>
 
@@ -330,6 +331,9 @@
 {/if}
 
 <style>
+  .tour {
+    margin-left: auto;
+  }
   .invitation {
     display: flex;
     align-items: center;

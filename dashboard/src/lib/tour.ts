@@ -11,12 +11,25 @@ export const EXAMPLE = 'htm:W-D-H-frauenfelder1969';
 
 export interface Step {
   /** the part of the page explained: the element with this data-tour */
-  target: 'filters' | 'plot' | 'tools' | 'table' | 'record' | 'heading' | 'site';
+  target:
+    | 'filters'
+    | 'plot'
+    | 'tools'
+    | 'table'
+    | 'record'
+    | 'python'
+    | 'change'
+    | 'heading'
+    | 'database'
+    | 'contribute'
+    | 'site';
   title: string;
   text: string;
   /** a question of the help page that says more */
   help?: { id: string; label: string };
   side: 'top' | 'bottom' | 'left';
+  /** at the end of what scrolls: on a small screen the card goes to the top */
+  low?: true;
   /** what the step changes in the view of the example */
   view?: Partial<Filters>;
 }
@@ -57,15 +70,47 @@ export const STEPS: Step[] = [
     view: { record: EXAMPLE }
   },
   {
+    target: 'python',
+    title: 'Use a record in Python',
+    text: 'Further down the record, copy the lines that load it: with the HTM package, with Python alone, or as parameters of FESTIM 2.',
+    side: 'left',
+    low: true,
+    view: { record: EXAMPLE }
+  },
+  {
+    target: 'change',
+    title: 'Correct a record',
+    text: 'If a value is wrong or a detail is missing, propose a change: the form opens filled in with the record. You can also add another record from the same paper.',
+    help: { id: 'error', label: 'How to report an error' },
+    side: 'left',
+    low: true,
+    view: { record: EXAMPLE }
+  },
+  {
     target: 'heading',
-    title: 'Download or share',
+    title: 'Download or share a selection',
     text: 'Download the records shown as JSON or CSV. To share a view, copy the address of the page: it follows your choices.',
     side: 'top'
   },
   {
+    target: 'database',
+    title: 'Download the whole database',
+    text: 'At the bottom of every page, get all the records in one JSON file, with the schema that describes it. The version is next to it, to cite with the data.',
+    help: { id: 'download', label: 'All the ways to download' },
+    side: 'top',
+    low: true
+  },
+  {
+    target: 'contribute',
+    title: 'Add a missing paper',
+    text: 'A form asks for the paper and its values as printed, and HTM does the conversions. A maintainer reviews each record. Submitting needs a GitHub account.',
+    help: { id: 'add', label: 'How a record is added' },
+    side: 'bottom'
+  },
+  {
     target: 'site',
     title: 'Go further',
-    text: 'Statistics shows what the database holds and where data is missing. Help answers common questions. If a paper is missing, you can contribute its records.',
+    text: 'Statistics shows what the database holds and where data is missing. Help answers common questions, and the documentation covers the records and the Python package.',
     side: 'bottom'
   }
 ];
