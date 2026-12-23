@@ -1,0 +1,53 @@
+id: htm:Li-D-H-fukada2005
+property: diffusivity
+material: lithium
+isotope: H
+method: gas-permeation
+sample:
+  purity: 99.9%
+source:
+  doi: 10.1016/j.jnucmat.2005.06.021
+  location: Fig. 4
+reported:
+  form: points
+  file: Li-D-H-fukada2005.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: m^2/s
+  digitised_from: Fig 4
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 1.38
+      unit: m^2/s
+    act_energy:
+      value: 162.0
+      unit: kJ/mol
+    range:
+      value:
+      - 500.0
+      - 650.0
+      unit: degC
+note: Impurities included in Li before use were Na 200ppm, K 100ppm, Ca 500ppm, Fe 20 ppm, Si 100ppm and
+  others less than 100ppm including carbon, oxygen, nitrogen and hydrogen.
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-23
+    pr: 433
+    commit: 6c67669e6ef843cbf93c37130bbcb4f9b9971c33
+    note: 'Verified against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'submitted through issue #432: check the values, units and location against the paper'
