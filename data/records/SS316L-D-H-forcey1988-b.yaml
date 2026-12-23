@@ -1,0 +1,53 @@
+id: htm:SS316L-D-H-forcey1988-b
+property: diffusivity
+material: 316l_steel
+isotope: H
+method: time-lag
+sample:
+  form: >-
+    NET reference cast 316L (Creusot-Loire): 0.025 C, 17.41 Cr, 12.23 Ni, 1.81 Mn, 0.2 Cu, 2.3 Mo, 0.45
+    Si, 0.17 Co wt.%, bal. Fe; discs 48 mm in diameter punched from 1 mm cold-rolled sheet, solution treated
+    in air at 1000-1050 C for 0.5 h
+source:
+  doi: 10.1016/0022-3115(88)90038-4
+  location: Eq. 9, Fig. 5 (squares)
+reported:
+  form: points
+  file: SS316L-D-H-forcey1988-b.csv
+  x:
+    column: 0
+    quantity: temperature
+    unit: degC
+  y:
+    column: 1
+    quantity: value
+    unit: m**2 * s**-1
+    scale: log10
+  digitised_from: Fig. 5 (squares)
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 7.66e-08
+      unit: m**2 * s**-1
+    act_energy:
+      value: 42500
+      unit: J * mol**-1
+    range:
+      value:
+      - 250
+      - 600
+      unit: degC
+    location: Eq. 9
+note: >-
+  heat-treated reference cast 316L austenitic steel. Gas permeation through discs sealed with gold O-rings,
+  H2 from a titanium hydride store upstream (1.33e2 to 1e5 Pa for 316L, 2.7e2 to 1e5 Pa for 1.4914), pressure
+  rise in a 1.5e-4 m3 downstream volume; every 50 C from 250 to 600 C. Permeability from the steady state,
+  diffusivity from the time lag (Eq. 7, t = d2/6D), Sieverts' constant K = permeability / diffusivity.
+  Points digitised from the scanned figure, corrected for the slight rotation of the scan; the temperatures
+  are the nominal 50 C steps (they fall within 6 K of the figure).
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - 'digitised from Fig. 5 (squares) of a scanned paper: check a few points'

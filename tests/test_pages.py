@@ -148,8 +148,10 @@ def test_dashboard_data_counts_main(site):
     """The statistics page ends the size per version with main, not released"""
     dev = json.loads((site / "data" / "dev" / "htm-data.json").read_text(encoding="utf-8"))
     main = _dashboard(site)["dev"]["counts"]
-    assert main["records"] == len(dev["records"]) > 5
-    assert main["sources"] == len({r["source"]["key"] for r in dev["records"]})
+    in_use = [r for r in dev["records"] if not r["curation"].get("deprecated")]
+    assert main["records"] == len(in_use) > 5
+    assert main["deprecated"] == len(dev["records"]) - len(in_use)
+    assert main["sources"] == len({r["source"]["key"] for r in in_use})
 
 
 def test_dashboard_data_without_a_release(dev_site):
