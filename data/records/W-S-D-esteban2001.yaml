@@ -9,9 +9,12 @@ source:
   location: null
 reported:
   form: arrhenius
-  pre_exp: {value: 0.75e-2, unit: "mol / m^3 / Pa^0.5"}
+  pre_exp: {value: 2.75e-2, unit: "mol / m^3 / Pa^0.5"}
   act_energy: {value: 28.7, unit: "kJ/mol"}
   range: {value: [673, 1073], unit: K}
 
 curation:
   status: draft
+  flags:
+  - 'was 0.75e-2 mol/m3/Pa^0.5: 2.75e-2 is the ratio of the permeability and diffusivity pre-exponential factors of
+    the same paper (1.51e-11 / 5.49e-10). Check the printed value against the paper'
