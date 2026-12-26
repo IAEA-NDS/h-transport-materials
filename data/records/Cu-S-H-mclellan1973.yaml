@@ -17,7 +17,7 @@ reported:
   y:
     column: 1
     quantity: value
-    unit: atfr / Pa^0.5
+    unit: atfr / atm^0.5
 transformations:
 - op: mole_fraction_to_concentration
   params:
