@@ -20,10 +20,12 @@ reported:
     - 400.0
     - 800.0
     unit: degC
+note: >-
+  The solubility law printed in the paper (Eq. 7) carries a factor 1e-7 that seems to be an error, maybe
+  copied from the diffusivity equations: HTM leaves it out. 0.31 mol/m3/Pa^0.5 is the ratio of the
+  permeability and diffusivity pre-exponential factors of the same paper (1.9e-7 / 6.1e-7).
 curation:
   status: draft
   flags:
-  - 'was 3.1e-8 mol/m3/Pa^0.5, a factor 1e7 too low: 0.31 is the ratio of the permeability and diffusivity pre-exponential
-    factors of the same paper (1.9e-7 / 6.1e-7). Check the printed value and its unit against the paper'
   - 'migrated automatically: check the values, method and location against the paper'
   migrated_from: h_transport_materials/property_database/hastelloy_n.py:63

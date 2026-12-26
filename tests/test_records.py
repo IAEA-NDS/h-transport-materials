@@ -71,6 +71,8 @@ EXPECTED_DIFFERENCES = {
     "htm:HastelloyN-S-D-zhang2020": {"ratio": 1e7},
     # Esteban 2001: 0.75e-2 instead of 2.75e-2 mol/m3/Pa^0.5 (permeability / diffusivity)
     "htm:W-S-D-esteban2001": {"ratio": 2.75 / 0.75},
+    # McLellan 1973: atom fraction at 1 atm, was read as atom fraction per Pa^0.5
+    "htm:Cu-S-H-mclellan1973": {"ratio": 101325**-0.5},
 }
 
 

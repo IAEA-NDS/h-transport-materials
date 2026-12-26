@@ -17,7 +17,7 @@ reported:
   y:
     column: 1
     quantity: value
-    unit: atfr / Pa^0.5
+    unit: atfr / atm^0.5
 transformations:
 - op: mole_fraction_to_concentration
   params:
@@ -28,8 +28,5 @@ transformations:
 curation:
   status: draft
   flags:
-  - 'check the unit of Table 1: read as atom fraction per Pa^0.5, the values are 150 to 340 times the other H
-    records of copper (900 to 1300 K); read as the atom fraction at 1 atm (atfr / atm^0.5, a factor 318) they are 0.5 to 1.1 times
-    these records'
   - 'transcribed from the current HTM entry: check the values, method and location against the paper'
   migrated_from: h_transport_materials/property_database/copper/copper.py:226
