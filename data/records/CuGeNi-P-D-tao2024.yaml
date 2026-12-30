@@ -44,21 +44,26 @@ note: >-
   applies to this property. At the same temperatures as htm:CuGeNi-D-D-tao2024. HTM check: a fit of the digitised
   points gives 4.73e-8 and 67.8 kJ/mol.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    digitised from Fig. 3: check the points
-  - >-
-    amount of deuterium: the paper does not say whether mol counts D2 molecules or D atoms (a factor 2). The
-    spectrometer is calibrated with a D2 leak, but the desorption fluxes of Section 2.3 are in D atoms
-  - >-
-    Sieverts' law is assumed by the unit (Pa^-1/2): only one pressure, about 1.0e5 Pa, is given. Check that nothing
-    in the paper supports or contradicts it
-  - >-
-    temperature range: Section 2.2 says that the permeation tests go from 703 K to 829 K, but the hottest point of
-    Figs. 3 and 4 is at 787 K. The printed range is kept for the law. If 829 K is a misprint or its test is not
-    shown, the law is only supported up to 787 K
-  - >-
-    new material `cugeni`: check its name, families and code (`CuGeNi`, permanent once merged)
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 477
+    commit: e95b7ffa9a1dd86ef29c1bb96c58107968be83ef
+    note: 'Verified against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'digitised from Fig. 3: check the points'
+    - 'amount of deuterium: the paper does not say whether mol counts D2 molecules or D atoms (a factor
+      2). The spectrometer is calibrated with a D2 leak, but the desorption fluxes of Section 2.3 are
+      in D atoms'
+    - 'Sieverts'' law is assumed by the unit (Pa^-1/2): only one pressure, about 1.0e5 Pa, is given. Check
+      that nothing in the paper supports or contradicts it'
+    - 'temperature range: Section 2.2 says that the permeation tests go from 703 K to 829 K, but the hottest
+      point of Figs. 3 and 4 is at 787 K. The printed range is kept for the law. If 829 K is a misprint
+      or its test is not shown, the law is only supported up to 787 K'
+    - 'new material `cugeni`: check its name, families and code (`CuGeNi`, permanent once merged)'

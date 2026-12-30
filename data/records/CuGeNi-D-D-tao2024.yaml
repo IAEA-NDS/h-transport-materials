@@ -44,18 +44,24 @@ note: >-
   check: a fit of the digitised points gives 1.18e-7 and 32.3 kJ/mol; the law is 15% above the middle point (745 K)
   and 1 to 2% above the two others.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    digitised from Fig. 4: check the points
-  - >-
-    the paper does not say how D is obtained from the permeation tests (time lag or fit of the transient; it refers
-    to its Ref. 13 for the device), hence the method `gas-permeation`. If Ref. 13 says time lag, change the method
-  - >-
-    temperature range: Section 2.2 says that the permeation tests go from 703 K to 829 K, but the hottest point of
-    Figs. 3 and 4 is at 787 K. The printed range is kept for the law. If 829 K is a misprint or its test is not
-    shown, the law is only supported up to 787 K
-  - >-
-    new material `cugeni`: check its name, families and code (`CuGeNi`, permanent once merged)
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 477
+    commit: e95b7ffa9a1dd86ef29c1bb96c58107968be83ef
+    note: 'Verified against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'digitised from Fig. 4: check the points'
+    - the paper does not say how D is obtained from the permeation tests (time lag or fit of the transient;
+      it refers to its Ref. 13 for the device), hence the method `gas-permeation`. If Ref. 13 says time
+      lag, change the method
+    - 'temperature range: Section 2.2 says that the permeation tests go from 703 K to 829 K, but the hottest
+      point of Figs. 3 and 4 is at 787 K. The printed range is kept for the law. If 829 K is a misprint
+      or its test is not shown, the law is only supported up to 787 K'
+    - 'new material `cugeni`: check its name, families and code (`CuGeNi`, permanent once merged)'
