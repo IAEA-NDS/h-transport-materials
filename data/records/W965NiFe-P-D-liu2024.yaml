@@ -1,0 +1,59 @@
+id: htm:W965NiFe-P-D-liu2024
+property: permeability
+law: sieverts
+material: w_2_46ni_1_04fe
+isotope: D
+method: gas-permeation
+sample:
+  form: disc, 12 mm diameter and 0.5 mm thick, powder mixture liquid-phase sintered at 1773 K in 1 atm H2, heat
+    treated at 1473 K for 6 h, annealed at 1173 K for 2 h; tungsten grains of 43.66 um on average in a Ni-Fe-W binder
+  surface: ground, polished, cleaned with acetone and alcohol; XPS shows WO3 on the surface
+source:
+  doi: 10.1016/j.fusengdes.2024.114440
+  location: Eq. 6, Fig. 6 (E. Serra model)
+reported:
+  form: points
+  file: W965NiFe-P-D-liu2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol/m/s/Pa^0.5
+  digitised_from: 'Fig. 6, circles (centres, from the embedded figure image at 942 x 716 px)'
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 1.63e-08
+      unit: mol/m/s/Pa^0.5
+    act_energy:
+      value: 70.0
+      unit: kJ/mol
+    range:
+      value: [723, 923]
+      unit: K
+    location: Eq. 6
+note: >-
+  Gas-driven permeation of D2, five temperatures and five pressures from 100 to 300 kPa. The flux goes as p^0.57 to
+  p^0.64 (Fig. 4), which the authors put down to surface oxide. Figure 6 gives two permeabilities: from a
+  model with both diffusion and surface limits (E. Serra et al. 1998; circles, 1.63e-8 and 70.0 kJ/mol) and from the
+  flux against p^0.5 (stars, 1.48e-8 and 70.5 kJ/mol). This record holds the first, which the authors give as their
+  result (abstract and Eq. 6); the second is 15 to 16% lower with the printed laws. Consistency check: the slopes of
+  the digitised fluxes of Fig. 4 against p^0.5, times 0.5 mm, reproduce the stars within 2%.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - 'digitised from Fig. 6: check the points. The circle at 723 K is partly hidden by a star, so its centre is estimated'
+  - 'Table 1 prints 1.48e-8 with 70.0 kJ/mol for this study, which mixes the two laws of Fig. 6 (1.63e-8 with 70.0, 1.48e-8
+    with 70.5). Check Table 1 of the journal version'
+  - 'amount of deuterium: the paper does not say whether mol counts D2 molecules or D atoms (a factor 2). The flux is
+    measured on masses 4 (D2) and 3 (HD), but Eqs. 1 to 4 equate it to a flux of atoms'
+  - 'read in the SSRN preprint (abstract 4576750), whose equation and figure numbers are used here. The abstract of
+    the journal version prints the same three laws: check the rest against the journal version, in particular the
+    disc diameter (12 mm in the preprint, 20 mm in the journal version)'
+  - 'new material `w_2_46ni_1_04fe`: check its name, families and code (`W965NiFe`, permanent once merged)'

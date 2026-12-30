@@ -1,0 +1,53 @@
+id: htm:W965NiFe-D-D-liu2024
+property: diffusivity
+material: w_2_46ni_1_04fe
+isotope: D
+method: time-lag
+sample:
+  form: disc, 12 mm diameter and 0.5 mm thick, powder mixture liquid-phase sintered at 1773 K in 1 atm H2, heat
+    treated at 1473 K for 6 h, annealed at 1173 K for 2 h; tungsten grains of 43.66 um on average in a Ni-Fe-W binder
+  surface: ground, polished, cleaned with acetone and alcohol; XPS shows WO3 on the surface
+source:
+  doi: 10.1016/j.fusengdes.2024.114440
+  location: Eq. 7, Fig. 7(b)
+reported:
+  form: points
+  file: W965NiFe-D-D-liu2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: m^2/s
+  digitised_from: 'Fig. 7(b) (centres of the squares, from the embedded figure image at 577 x 453 px)'
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 8.42e-08
+      unit: m^2/s
+    act_energy:
+      value: 36.2
+      unit: kJ/mol
+    range:
+      value: [723, 923]
+      unit: K
+    location: Eq. 7
+note: >-
+  Time-lag method, D = L^2/(6 tL), at 100 kPa of D2 only. It is an effective diffusivity of the two-phase alloy: the
+  authors attribute the transport mainly to the Ni-Fe-W binder. Consistency check: the lag read on Fig. 7(a) at 723 K
+  (about 218 s) gives 1.9e-10 m2/s with L = 0.5 mm, and Fig. 7(b) shows 1.84e-10.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - 'digitised from Fig. 7(b): check the points'
+  - 'the steady slope of Fig. 7(a), labelled 723 K, is about 2.8e-7 mol/m2/s, whereas Fig. 4 shows about 0.6e-7 at 723 K and
+    100 kPa. The lag time does not depend on the scale of the flux, so D is not affected if only the scale is wrong'
+  - 'read in the SSRN preprint (abstract 4576750), whose equation and figure numbers are used here. The abstract of
+    the journal version prints the same three laws: check the rest against the journal version, in particular the
+    disc diameter (12 mm in the preprint, 20 mm in the journal version)'
+  - 'new material `w_2_46ni_1_04fe`: check its name, families and code (`W965NiFe`, permanent once merged)'
