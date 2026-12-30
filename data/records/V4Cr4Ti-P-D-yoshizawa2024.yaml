@@ -1,0 +1,50 @@
+id: htm:V4Cr4Ti-P-D-yoshizawa2024
+property: permeability
+law: sieverts
+material: v4cr4ti
+isotope: D
+method: gas-permeation
+sample:
+  form: NIFS-HEAT-2 (sample NH2) disc, 11.5 mm diameter, 0.25 mm thick
+  surface: electropolished in H2SO4/CH3OH, degassed in vacuum at 1273 K for 1 h, then exposed to air before mounting
+source:
+  doi: 10.1016/j.fusengdes.2024.114410
+  location: Figure 2 (series NH2, lowering temp.)
+reported:
+  form: points
+  file: V4Cr4Ti-P-D-yoshizawa2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol * m**-1 * s**-1 * Pa**-0.5
+  digitised_from: Fig. 2, centres of the open orange circles (from the embedded figure image at 1321 x
+    600 px, 79 px per decade; the 973 K and 873 K markers are partly hidden by those of H44)
+note: >-
+  Gas-driven permeation of D2 at 973, 873, 773 and 673 K, measured in this order after a first series
+  with rising temperature, about 5000 Pa upstream. The flux was measured with a mass spectrometer
+  calibrated with a D2 standard leak; the paper does not say whether mol counts D2 or D.
+  Table 2 prints an apparent activation energy of -25 kJ/mol for this series, without a
+  pre-exponential factor, so HTM fits the points, which give -19 kJ/mol.
+  The authors compute the coefficient assuming diffusion-limited permeation, and consider that this
+  holds mainly for NH2 and H44 with lowering temperature, once the titanium oxide of the surface is
+  reduced at 973 K. The values are still 40 to 60 times below the product of the diffusivity
+  (htm:V-D-H-volkl1975, extrapolated) and solubility (htm:V-S-H-veleckis1969) of H in pure vanadium,
+  so the surface may still limit the flux: treat this as an apparent permeability.
+  Composition of NH2 (at.%, Table 1): Cr 4.02, Ti 3.98, C 0.0069, N 0.0122, O 0.0148, Mo 0.0024,
+  Al 0.0059, Si 0.027.
+  Not recorded: the series with rising temperature and both series of L44, which the authors attribute
+  to a surface reaction; and H44 with lowering temperature, for which Figure 2 shows two values at 973,
+  873 and 673 K (about 1000 times apart at 673 K) without saying which belong to the same run. The
+  diffusivities are only given as activation energies (Table 3), without values.
+curation:
+  status: draft
+  flags:
+  - 'digitised from Fig. 2: check the four points against the figure'
+  - 'apparent permeability: the surface may limit the flux (see the note)'
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
