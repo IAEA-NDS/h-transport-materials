@@ -1,0 +1,9 @@
+id: cumnni
+code: CuMnNi
+name: CuMnNi
+families:
+- alloy
+- metal
+note: >-
+  Copper-based brazing filler, 52.5 Cu, 38 Mn, 9.5 Ni, less than 0.02 impurities (wt.%, Table 1 of Tao et al. 2024),
+  provided by Morgan Advanced Materials.

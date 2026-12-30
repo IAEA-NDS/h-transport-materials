@@ -1,0 +1,9 @@
+id: cugeni
+code: CuGeNi
+name: CuGeNi
+families:
+- alloy
+- metal
+note: >-
+  Copper-based brazing filler, 87.75 Cu, 12 Ge, 0.25 Ni, less than 0.02 impurities (wt.%, Table 1 of Tao et al. 2024),
+  provided by Morgan Advanced Materials.
