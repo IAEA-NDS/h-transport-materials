@@ -49,13 +49,20 @@ note: >-
   fit (R2 = 0.94). The two lowest pressures at 473 K give flows of about 3e-14 and 6e-14 mol/s, below the
   calibrated ones (from about 2e-13 mol/s, Fig. 3).
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    atoms or molecules: the model counts D atoms, but the mass spectrometer is calibrated in mol/s of D2 gas
-    and the paper mentions no factor of 2 between them. If the fluxes of Figs. 5 to 9 are in mol of D2,
-    Kd in atoms is twice the printed value
-  - >-
-    digitised from Fig. 10, where the four markers of each temperature overlap: check a few points
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 475
+    commit: 0b24b0fb78173065792cae1620fd8a5635768137
+    note: 'Verified against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'atoms or molecules: the model counts D atoms, but the mass spectrometer is calibrated in mol/s
+      of D2 gas and the paper mentions no factor of 2 between them. If the fluxes of Figs. 5 to 9 are
+      in mol of D2, Kd in atoms is twice the printed value'
+    - 'digitised from Fig. 10, where the four markers of each temperature overlap: check a few points'
