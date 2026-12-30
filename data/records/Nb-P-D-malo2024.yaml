@@ -51,23 +51,28 @@ note: >-
   expression can be given for Nb because surface and grain structure matter (section 5). The temperature range
   is the "about 300 to 500 degC" of section 4.1.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    sample: Fig. 3 does not name it. Nb_2 (Goodfellow, 0.30 mm) is assumed because Table 1 gives it 0.01 to 700
-    mbar and both gases, against 0.03 to 3 mbar of D2 for Nb_3. The abstract speaks of two different Nb samples
-  - >-
-    pressure dependence: in Fig. 2 the flux of Nb_2 follows p^0.6 (400 degC) and p^0.7 (500 degC) between 2 kPa
-    and 60 kPa instead of p^0.5, so the permeability may be partly limited by the surface: is it an apparent
-    value?
-  - >-
-    isotope ratio: section 5 gives a ratio of H to D permeability of 2.85 at 500 degC, but Eqs. 4 and 5 give
-    3.77 there. The digitised points agree with both equations
-  - >-
-    atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of atoms. The
-    flux is measured with a leak detector or from a pressure rise, which suggests molecules: the permeability in
-    atoms would then be twice the value recorded
-  - >-
-    digitised from Fig. 3: check the points, in particular point 1, partly hidden by two other markers
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'sample: Fig. 3 does not name it. Nb_2 (Goodfellow, 0.30 mm) is assumed because Table 1 gives it
+      0.01 to 700 mbar and both gases, against 0.03 to 3 mbar of D2 for Nb_3. The abstract speaks of two
+      different Nb samples'
+    - 'pressure dependence: in Fig. 2 the flux of Nb_2 follows p^0.6 (400 degC) and p^0.7 (500 degC) between
+      2 kPa and 60 kPa instead of p^0.5, so the permeability may be partly limited by the surface: is
+      it an apparent value?'
+    - 'isotope ratio: section 5 gives a ratio of H to D permeability of 2.85 at 500 degC, but Eqs. 4 and
+      5 give 3.77 there. The digitised points agree with both equations'
+    - 'atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of
+      atoms. The flux is measured with a leak detector or from a pressure rise, which suggests molecules:
+      the permeability in atoms would then be twice the value recorded'
+    - 'digitised from Fig. 3: check the points, in particular point 1, partly hidden by two other markers'

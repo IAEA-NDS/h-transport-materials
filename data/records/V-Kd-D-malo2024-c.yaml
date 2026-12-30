@@ -36,19 +36,24 @@ note: >-
   spread over more than one order of magnitude between samples, which the authors attribute mostly to the
   surface finish.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    if the fluxes of Fig. 1 are ten times too low (see the flags of htm:V-P-D-malo2024), so is this value: 2 J /
-    p of the V_6 fluxes of Fig. 1 near 64 Pa gives the 0.6 mbar points of Fig. 7
-  - >-
-    gas: Table 1 says V_6 was tested with D2 and H2, but both V_6 series of Fig. 7 are labelled D2 and differ by
-    a factor of 2 to 3. Is one of them H2?
-  - >-
-    atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of atoms. The
-    flux is measured with a leak detector or from a pressure rise, which suggests molecules: Kd in atoms would
-    then be twice the value recorded
-  - >-
-    digitised from Fig. 7: check the points
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'if the fluxes of Fig. 1 are ten times too low (see the flags of htm:V-P-D-malo2024), so is this
+      value: 2 J / p of the V_6 fluxes of Fig. 1 near 64 Pa gives the 0.6 mbar points of Fig. 7'
+    - 'gas: Table 1 says V_6 was tested with D2 and H2, but both V_6 series of Fig. 7 are labelled D2
+      and differ by a factor of 2 to 3. Is one of them H2?'
+    - 'atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of
+      atoms. The flux is measured with a leak detector or from a pressure rise, which suggests molecules:
+      Kd in atoms would then be twice the value recorded'
+    - 'digitised from Fig. 7: check the points'

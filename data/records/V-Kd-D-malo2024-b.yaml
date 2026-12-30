@@ -36,16 +36,22 @@ note: >-
   over more than one order of magnitude between samples, which the authors attribute mostly to the surface
   finish.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    pressures: Fig. 7 has VANPAV_1 at 0.3 mbar of H2, but Table 1 gives it more than 0.5 mbar and gives VANPAV_2
-    more than 0.3 mbar. The two may be swapped in one of them
-  - >-
-    atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of atoms. The
-    flux is measured with a leak detector or from a pressure rise, which suggests molecules: Kd in atoms would
-    then be twice the value recorded
-  - >-
-    digitised from Fig. 7: check the points
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'pressures: Fig. 7 has VANPAV_1 at 0.3 mbar of H2, but Table 1 gives it more than 0.5 mbar and gives
+      VANPAV_2 more than 0.3 mbar. The two may be swapped in one of them'
+    - 'atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of
+      atoms. The flux is measured with a leak detector or from a pressure rise, which suggests molecules:
+      Kd in atoms would then be twice the value recorded'
+    - 'digitised from Fig. 7: check the points'

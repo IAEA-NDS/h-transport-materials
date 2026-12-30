@@ -49,23 +49,27 @@ note: >-
   the Goodfellow material, 4 to 6 the Firmetal one. Eq. 7 is called the average of the two; it is a single fit
   of the six points (HTM finds 7.7e-5 exp(-11440/T)), which are up to 1.9 times away from it.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    inconsistent with Fig. 2: for Nb_2, 2 J / p at 10 and 100 Pa gives about 2e-10 mol/m2/s/Pa at 500 degC and
-    2e-11 at 400 degC, 5 to 10 times more than the Goodfellow points of Fig. 5 (3.2e-11 and 2.4e-12). The
-    pressure of the points of Fig. 5 is not given
-  - >-
-    the flux of Nb_2 in Fig. 2 follows p^1.2 to p^1.4 at low pressure instead of p, so the coefficient depends
-    on the pressure at which it is taken
-  - >-
-    roughness of the mirror-polished Nb_3: Table 1 gives Rq = 171, Fig. 12 shows a niobium sample near 450 and
-    none near 171
-  - >-
-    atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of atoms. The
-    flux is measured with a leak detector or from a pressure rise, which suggests molecules: Kd in atoms would
-    then be twice the value recorded
-  - >-
-    digitised from Fig. 5: check the points
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'inconsistent with Fig. 2: for Nb_2, 2 J / p at 10 and 100 Pa gives about 2e-10 mol/m2/s/Pa at 500
+      degC and 2e-11 at 400 degC, 5 to 10 times more than the Goodfellow points of Fig. 5 (3.2e-11 and
+      2.4e-12). The pressure of the points of Fig. 5 is not given'
+    - the flux of Nb_2 in Fig. 2 follows p^1.2 to p^1.4 at low pressure instead of p, so the coefficient
+      depends on the pressure at which it is taken
+    - 'roughness of the mirror-polished Nb_3: Table 1 gives Rq = 171, Fig. 12 shows a niobium sample near
+      450 and none near 171'
+    - 'atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of
+      atoms. The flux is measured with a leak detector or from a pressure rise, which suggests molecules:
+      Kd in atoms would then be twice the value recorded'
+    - 'digitised from Fig. 5: check the points'

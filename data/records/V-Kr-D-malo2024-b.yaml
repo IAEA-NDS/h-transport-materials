@@ -30,15 +30,21 @@ note: >-
   so HTM computes it from the same inputs. The VGF_1 (D2) line of Fig. 8 is 7 to 18% below the result. The other
   curves of Fig. 8 come from other papers and are left out.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    solubility: the paper names Veleckis and Edwards 1969 for Nb only. That it was also used for V is inferred
-    from the agreement with Fig. 8
-  - >-
-    the solubility is that of protium, used by the authors for deuterium
-  - >-
-    atoms or molecules: the solubility counts H atoms. If the flux behind sigma k1 is in mol of gas, Kr for a
-    flux of atoms is twice the value recorded
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'solubility: the paper names Veleckis and Edwards 1969 for Nb only. That it was also used for V
+      is inferred from the agreement with Fig. 8'
+    - the solubility is that of protium, used by the authors for deuterium
+    - 'atoms or molecules: the solubility counts H atoms. If the flux behind sigma k1 is in mol of gas,
+      Kr for a flux of atoms is twice the value recorded'

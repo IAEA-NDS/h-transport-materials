@@ -46,22 +46,27 @@ note: >-
   the microstructure, although the grains of the two suppliers are very different. Data of some samples were
   already published in Malo 2022 (htm:V-P-D-malo2022).
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - >-
-    misprint in the abstract: it gives 1.31 exp(-11603/T), with the pre-exponential factor of the Nb/D2 law. Eq.
-    6 gives 6.2e-3, which the points of Fig. 4 support
-  - >-
-    V_6 is inconsistent between figures: the flux of Fig. 1 at 50 kPa (about 1.9e-4 mol/m2/s at 500 degC, 1.5e-5
-    at 400 degC) times 0.38 mm over p^0.5 gives 3.2e-10 and 2.6e-11, ten times less than the V_6 points of Fig.
-    4 (3.1e-9 and 2.4e-10). Either the fluxes of Fig. 1, the thickness or the points of Fig. 4 are wrong
-  - >-
-    overlap with htm:V-P-D-malo2022: which of these samples were already in that paper?
-  - >-
-    atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of atoms. The
-    flux is measured with a leak detector or from a pressure rise, which suggests molecules: the permeability in
-    atoms would then be twice the value recorded
-  - >-
-    digitised from Fig. 4: check the points, in particular point 10, half hidden by point 9
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'misprint in the abstract: it gives 1.31 exp(-11603/T), with the pre-exponential factor of the Nb/D2
+      law. Eq. 6 gives 6.2e-3, which the points of Fig. 4 support'
+    - 'V_6 is inconsistent between figures: the flux of Fig. 1 at 50 kPa (about 1.9e-4 mol/m2/s at 500
+      degC, 1.5e-5 at 400 degC) times 0.38 mm over p^0.5 gives 3.2e-10 and 2.6e-11, ten times less than
+      the V_6 points of Fig. 4 (3.1e-9 and 2.4e-10). Either the fluxes of Fig. 1, the thickness or the
+      points of Fig. 4 are wrong'
+    - 'overlap with htm:V-P-D-malo2022: which of these samples were already in that paper?'
+    - 'atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of
+      atoms. The flux is measured with a leak detector or from a pressure rise, which suggests molecules:
+      the permeability in atoms would then be twice the value recorded'
+    - 'digitised from Fig. 4: check the points, in particular point 10, half hidden by point 9'
