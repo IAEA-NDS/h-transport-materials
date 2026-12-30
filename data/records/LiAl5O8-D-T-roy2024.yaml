@@ -1,0 +1,49 @@
+id: htm:LiAl5O8-D-T-roy2024
+property: diffusivity
+material: lial5o8
+isotope: T
+method: dft
+source:
+  doi: 10.1016/j.jnucmat.2024.154970
+  location: Table 4, Fig. 7(c)
+reported:
+  form: points
+  file: LiAl5O8-D-T-roy2024.csv
+  x: {column: 0, quantity: temperature, unit: K}
+  y: {column: 1, quantity: value, unit: m^2/s, scale: log10}
+  digitised_from: 'Fig. 7(c), violet squares (embedded figure image)'
+  author_fit:
+    form: arrhenius
+    pre_exp: {value: 7.25e-09, unit: m^2/s}
+    act_energy: {value: 65.98, unit: kJ/mol}
+    range: {value: [300, 1750], unit: K}
+    location: Table 4
+  selected: htm_refit
+  selection_note: >-
+    The printed law is below all seven points of Fig. 7(c), by a factor of 1.4 to 2.6. The line the authors drew
+    through these points, read by HTM as 1.43e-8 m2/s and 66.31 kJ/mol, has nearly the printed activation energy but twice
+    the printed pre-exponential factor (7.25e-9 m2/s in the text, Table 4 and the conclusions). The fit by HTM
+    reproduces the drawn line.
+note: >-
+  Computed, not measured: free energy cluster dynamics (Centipede code) with DFT energies calculated in the paper
+  (PBE-D3, hydrogen pseudo-potential used for tritium; cubic structure, a = 7.931 angstrom). D is the mean of the
+  diffusivities of the tritium defects and clusters weighted by their concentrations (Eq. 16), dominated by one tritium in a
+  lithium vacancy. The lowest migration barrier of interstitial tritium is 0.72 eV (Fig. 2). It is a bulk
+  diffusivity: grain boundaries and gas bubbles are not included. The source term of the defects is set to zero
+  (p. 20), although the paper describes the concentrations as irradiation induced. The temperatures of the points are
+  those printed on the top axis of Fig. 7(c).
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - 'digitised from Fig. 7(c): check the points'
+  - 'the printed pre-exponential factor (7.25e-9 m2/s) is half that of the line drawn in Fig. 7(c): is it a misprint?
+    With the printed law selected, D would be about half the value given here'
+  - 'from 600 to 1750 K the points are about 2.7 times lower than the diffusivity of the dominant cluster in Fig. 7(b)
+    (one tritium in a lithium vacancy), although its concentration is said to be about 99.9% and Eq. 16 should then
+    give the same value. If Fig. 7(b) is right, D is about 2.7 times higher in this range'
+  - 'read in the accepted manuscript, whose page numbers are used here: check Table 4 and Fig. 7(c) against the
+    journal version'
+  - 'method is dft, the closest in the list: the values come from cluster dynamics with DFT inputs'
+  - 'new material `lial5o8`: check its name, families and code (`LiAl5O8`, permanent once merged)'

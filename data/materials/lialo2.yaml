@@ -1,0 +1,12 @@
+id: lialo2
+code: LiAlO2
+name: LiAlO2
+families:
+- ceramic
+- compound
+composition:
+  Li: 25.0
+  Al: 25.0
+  O: 50.0
+formula_units:
+  LiAlO2: 100

@@ -1,0 +1,47 @@
+id: htm:LiAlO2-D-T-roy2024
+property: diffusivity
+material: lialo2
+isotope: T
+method: dft
+source:
+  doi: 10.1016/j.jnucmat.2024.154970
+  location: Table 4, Fig. 7(c), text below Eq. 16
+reported:
+  form: points
+  file: LiAlO2-D-T-roy2024.csv
+  x: {column: 0, quantity: temperature, unit: K}
+  y: {column: 1, quantity: value, unit: m^2/s, scale: log10}
+  digitised_from: 'Fig. 7(c), black circles (embedded figure image)'
+  author_fit:
+    form: arrhenius
+    pre_exp: {value: 1.56e-08, unit: m^2/s}
+    act_energy: {value: 45.68, unit: kJ/mol}
+    range: {value: [300, 1750], unit: K}
+    location: Table 4
+  selected: author_fit
+  selection_note: >-
+    The printed law is about 15% above the line drawn in Fig. 7(c), read by HTM as 1.33e-8 m2/s and 45.65 kJ/mol, and
+    above the fit of the points by HTM. The activation energies agree. The difference is small compared with the
+    scatter of the points about either law (a factor of 2.4 at 600 K), so the printed law is kept.
+note: >-
+  Computed, not measured: free energy cluster dynamics (Centipede code) with DFT energies (PBE-D3, hydrogen
+  pseudo-potential used for tritium). D is the mean of the diffusivities of the tritium defects and clusters weighted
+  by their concentrations (Eq. 16), dominated by one tritium in a lithium vacancy. The formation energies come from Refs. 17 and
+  18 of the paper and the migration barriers from Refs. 18 and 26. It is a bulk diffusivity: grain boundaries and
+  gas bubbles are not included. The source term of the defects is set to zero (p. 20), although the paper describes
+  the concentrations as irradiation induced. The temperatures of the points are those printed on the top axis of
+  Fig. 7(c). The text gives 6.8e-13 m2/s at 600 K, which is the point of the figure (6.79e-13); the printed law gives
+  1.65e-12. The paper names the gamma phase of LiAlO2 (p. 17).
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - 'digitised from Fig. 7(c): check the points'
+  - 'the point at 300 K (2.0e-16 m2/s) is about 7 times the largest cluster diffusivity of Fig. 7(a) at 300 K (about
+    3e-17), which the weighted mean of Eq. 16 cannot exceed. If the point is wrong, the activation energy is too low:
+    a fit of the other six points gives 2.65e-8 m2/s and 51.6 kJ/mol'
+  - 'read in the accepted manuscript, whose page numbers are used here: check Table 4 and Fig. 7(c) against the
+    journal version'
+  - 'method is dft, the closest in the list: the values come from cluster dynamics with DFT inputs'
+  - 'new material `lialo2`: check its name, families and code (`LiAlO2`, permanent once merged)'
