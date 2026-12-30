@@ -1,0 +1,61 @@
+id: htm:Ni-Kd-D-bidica2024
+property: dissociation_coeff
+material: nickel
+isotope: D
+method: time-lag
+sample:
+  form: membrane 0.075 mm thick, about 19.7 cm2 exposed, clamped between gold-plated copper gaskets
+  surface: >-
+    degreased with acetone and alcohol, rinsed with distilled water, dried in argon; degassed in situ under
+    ultra-high vacuum, 20 K above the temperature of the next test. The authors suspect that the
+    high-pressure side oxidised between the 673 K and 773 K series
+source:
+  doi: 10.1080/15361055.2024.2316477
+  location: Eq. 11, Fig. 10
+reported:
+  form: points
+  file: Ni-Kd-D-bidica2024.csv
+  x:
+    column: 0
+    quantity: temperature
+    unit: K
+  y:
+    column: 1
+    quantity: value
+    unit: mol * m**-2 * s**-1 * Pa**-1
+    scale: ln
+  digitised_from: Fig. 10
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 1.59e-06
+      unit: mol * m**-2 * s**-1 * Pa**-1
+    act_energy:
+      value: 30.76
+      unit: kJ * mol**-1
+    range:
+      value:
+      - 473
+      - 773
+      unit: K
+    location: Eq. 11
+note: >-
+  Gas-driven permeation of D2 (at least 99.999 %) in the surface-limited regime, at 473, 573, 673 and 773 K and
+  about 0.05, 0.1, 0.5 and 1 Pa: one point per test. The steady-state flux is proportional to the pressure to
+  the power 0.95 to 1.10 (Fig. 9). Kd comes from the slope of the permeated amount against time, Kr from its
+  time lag L / sqrt(2 Kr Kd p) (Eq. 7), with the same coefficients on both sides of the membrane.
+  The flux of atoms entering the metal is Kd p (Eq. 2). Kd is no higher at 773 K than at 673 K, which the
+  authors attribute to a probable oxidation of the high-pressure surface; the 773 K points are part of their
+  fit (R2 = 0.94). The two lowest pressures at 473 K give flows of about 3e-14 and 6e-14 mol/s, below the
+  calibrated ones (from about 2e-13 mol/s, Fig. 3).
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - >-
+    atoms or molecules: the model counts D atoms, but the mass spectrometer is calibrated in mol/s of D2 gas
+    and the paper mentions no factor of 2 between them. If the fluxes of Figs. 5 to 9 are in mol of D2,
+    Kd in atoms is twice the printed value
+  - >-
+    digitised from Fig. 10, where the four markers of each temperature overlap: check a few points
