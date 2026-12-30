@@ -1,0 +1,12 @@
+id: lial5o8
+code: LiAl5O8
+name: LiAl5O8
+families:
+- ceramic
+- compound
+composition:
+  Li: 7.14285714
+  Al: 35.71428571
+  O: 57.14285714
+formula_units:
+  LiAl5O8: 100
