@@ -1,0 +1,56 @@
+id: htm:V-Kr-D-malo2024-c
+property: recombination_coeff
+material: vanadium
+isotope: D
+method: gas-permeation
+sample:
+  form: >-
+    plate V_3 (Eagle Alloys), about 38 x 38 mm2, 1.00 mm thick
+  purity: >-
+    99.9%
+  surface: >-
+    not polished; cleaned with detergent in an ultrasonic bath, rinsed with deionised water, annealed in the rig
+    at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Fig. 8; Eq. 3; Table 1
+reported:
+  form: points
+  file: V-Kr-D-malo2024-c.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol**-1 * m**4 * s**-1
+  digitised_from: Fig. 8 (V_3, ends of the line)
+note: >-
+  Not measured: sigma k2 = sigma k1 / Ks^2 (Eq. 3), from permeation of D2 in the Thermoperm facility. The
+  adsorption constant of V_3 is not given in the paper, so this record is read directly on Fig. 8. The 20 evenly
+  spaced diamonds of that series draw a line and are not measurements: only the two ends of the line are
+  recorded.
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'the temperatures and pressures of the V_3 measurements are not given: the range is that of the
+      line drawn in Fig. 8'
+    - 'solubility: the paper names Veleckis and Edwards 1969 for Nb only. That it was also used for V
+      is inferred from the agreement with Fig. 8'
+    - the solubility is that of protium, used by the authors for deuterium
+    - 'atoms or molecules: the solubility counts H atoms. If the flux behind sigma k1 is in mol of D2,
+      Kr for a flux of atoms is twice the value recorded'
+    - 'digitised from Fig. 8: check the two ends of the line'

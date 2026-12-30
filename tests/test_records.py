@@ -217,12 +217,12 @@ def test_json_schema_validates_yaml_records():
 
 @pytest.fixture
 def data_copy(tmp_path):
-    """A copy of data/ with only the hand-written records (fast to build)"""
+    """A copy of data/ with the hand-written records and the migrated one they are computed from (fast to build)"""
     target = tmp_path / "data"
     shutil.copytree(build.DATA_DIR, target, ignore=shutil.ignore_patterns("records"))
     (target / "records").mkdir()
     for path in (build.DATA_DIR / "records").glob("*.yaml"):
-        if "migrated_from:" not in path.read_text(encoding="utf-8"):
+        if path.stem == "V-S-H-veleckis1969" or "migrated_from:" not in path.read_text(encoding="utf-8"):
             for f in path.parent.glob(path.stem + ".*"):
                 shutil.copy(f, target / "records")
     return target

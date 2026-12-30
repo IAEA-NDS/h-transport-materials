@@ -1,0 +1,75 @@
+id: htm:Nb-Kd-D-malo2024
+property: dissociation_coeff
+material: niobium
+isotope: D
+method: gas-permeation
+sample:
+  form: >-
+    plates, about 38 x 38 mm2: Nb_2 (Goodfellow, 0.30 mm) and Nb_3 (Firmetal, 0.47 mm)
+  purity: >-
+    99.9%
+  surface: >-
+    Nb_2 not polished, Nb_3 mirror-polished; cleaned with detergent in an ultrasonic bath, rinsed with deionised
+    water, annealed in the rig at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Eq. 7, Fig. 5; Table 1
+reported:
+  form: points
+  file: Nb-Kd-D-malo2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol * m**-2 * s**-1 * Pa**-1
+  digitised_from: Fig. 5
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 7.6e-05
+      unit: mol * m**-2 * s**-1 * Pa**-1
+    act_energy:
+      value: 11430
+      unit: K
+    range:
+      value:
+      - 350
+      - 500
+      unit: degC
+    location: Eq. 7
+note: >-
+  Gas-driven permeation at steady state in the surface-limited regime. The authors obtain sigma k1 from J =
+  (1/2) sigma k1 p (Eq. 2), which assumes two identical surfaces and a negligible downstream pressure: the
+  factor 1/2 comes from the two surfaces, not from the two atoms of a molecule. sigma is the ratio of real to
+  geometrical area, very close to 1 for all samples (section 4.5). Thermoperm facility, D2. Points 1 to 3 are
+  the Goodfellow material, 4 to 6 the Firmetal one. Eq. 7 is called the average of the two; it is a single fit
+  of the six points (HTM finds 7.7e-5 exp(-11440/T)), which are up to 1.9 times away from it.
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'inconsistent with Fig. 2: for Nb_2, 2 J / p at 10 and 100 Pa gives about 2e-10 mol/m2/s/Pa at 500
+      degC and 2e-11 at 400 degC, 5 to 10 times more than the Goodfellow points of Fig. 5 (3.2e-11 and
+      2.4e-12). The pressure of the points of Fig. 5 is not given'
+    - the flux of Nb_2 in Fig. 2 follows p^1.2 to p^1.4 at low pressure instead of p, so the coefficient
+      depends on the pressure at which it is taken
+    - 'roughness of the mirror-polished Nb_3: Table 1 gives Rq = 171, Fig. 12 shows a niobium sample near
+      450 and none near 171'
+    - 'atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of
+      atoms. The flux is measured with a leak detector or from a pressure rise, which suggests molecules:
+      Kd in atoms would then be twice the value recorded'
+    - 'digitised from Fig. 5: check the points'

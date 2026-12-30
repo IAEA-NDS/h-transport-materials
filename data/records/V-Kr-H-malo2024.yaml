@@ -1,0 +1,49 @@
+id: htm:V-Kr-H-malo2024
+property: recombination_coeff
+material: vanadium
+isotope: H
+method: gas-permeation
+sample:
+  form: >-
+    plate VGF_1 (Goodfellow), about 25 x 25 mm2, 0.50 mm thick
+  purity: >-
+    99.8%
+  surface: >-
+    polished to P1200, Rq = 1469 (unit not given); cleaned with detergent in an ultrasonic bath, rinsed with
+    deionised water, annealed in the rig at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Eq. 3, Fig. 8; Table 1
+reported:
+  form: derived
+  factors:
+  - record: htm:V-Kd-H-malo2024-c
+    power: 1
+  - record: htm:V-S-H-veleckis1969
+    power: -2
+  range_from: htm:V-Kd-H-malo2024-c
+  origin: paper
+  rationale: >-
+    the paper computes the recombination constant as sigma k1 / Ks^2 (Eq. 3) and plots the result in Fig. 8
+note: >-
+  Not measured: sigma k2 = sigma k1 / Ks^2 (Eq. 3). Fig. 8 draws it as a line, without points or a printed law,
+  so HTM computes it from the same inputs. The VGF_1 (H2) line of Fig. 8 is about 5% below the result. The other
+  curves of Fig. 8 come from other papers and are left out.
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'solubility: the paper names Veleckis and Edwards 1969 for Nb only. That it was also used for V
+      is inferred from the agreement with Fig. 8'
+    - 'atoms or molecules: the solubility counts H atoms. If the flux behind sigma k1 is in mol of gas,
+      Kr for a flux of atoms is twice the value recorded'

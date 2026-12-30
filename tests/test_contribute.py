@@ -62,7 +62,7 @@ def data(tmp_path):
     target = tmp_path / "data"
     shutil.copytree(build.DATA_DIR, target, ignore=shutil.ignore_patterns("records", *(f"{m}.yaml" for m in NOT_IN_HTM)))
     (target / "records").mkdir()
-    keep = {"Ag-S-H-mclellan1973", "Ni-D-H-louthan1975", "SS304-S-H-hawkins1953"}
+    keep = {"Ag-S-H-mclellan1973", "Ni-D-H-louthan1975", "SS304-S-H-hawkins1953", "V-S-H-veleckis1969"}
     for path in (build.DATA_DIR / "records").glob("*.yaml"):
         text = path.read_text(encoding="utf-8")
         if any(f"\nmaterial: {m}\n" in text for m in NOT_IN_HTM):

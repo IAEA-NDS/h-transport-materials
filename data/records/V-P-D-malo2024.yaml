@@ -1,0 +1,72 @@
+id: htm:V-P-D-malo2024
+property: permeability
+law: sieverts
+material: vanadium
+isotope: D
+method: gas-permeation
+sample:
+  form: >-
+    four plates, about 38 x 38 mm2: V_5 (Goodfellow, 1.00 mm), V_2 and V_3 (Eagle Alloys, 1.00 mm), V_6
+    (Goodfellow, 0.38 mm)
+  purity: >-
+    99.8% (Goodfellow), 99.9% (Eagle Alloys)
+  surface: >-
+    V_2 and V_6 polished to P1200, V_3 and V_5 not polished; cleaned with detergent in an ultrasonic bath,
+    rinsed with deionised water, annealed in the rig at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Eq. 6, Fig. 4; Table 1
+reported:
+  form: points
+  file: V-P-D-malo2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol * m**-1 * s**-1 * Pa**-0.5
+  digitised_from: Fig. 4
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 0.0062
+      unit: mol * m**-1 * s**-1 * Pa**-0.5
+    act_energy:
+      value: 11603
+      unit: K
+    location: Eq. 6
+note: >-
+  Gas-driven permeation of D2 at steady state in the Thermoperm facility, in the diffusion-limited regime (Phi =
+  J d / p^0.5, Eq. 1). Points 1 to 3 are V_5 at 100 mbar, 4 to 7 V_2 at 100 mbar, 8 to 11 V_3 at 100 mbar and 12
+  to 14 V_6 at 600 mbar. The law of Eq. 6 is a single fit of the four samples (HTM finds 6.39e-3 exp(-11620/T)
+  from the same points); individual points are within a factor of 1.7 of it. The authors see little influence of
+  the microstructure, although the grains of the two suppliers are very different. Data of some samples were
+  already published in Malo 2022 (htm:V-P-D-malo2022).
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 476
+    commit: 6f2c6e3b80ba4effcaf4305ec380e09a84f5965c
+    note: 'Verified against the paper.
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'misprint in the abstract: it gives 1.31 exp(-11603/T), with the pre-exponential factor of the Nb/D2
+      law. Eq. 6 gives 6.2e-3, which the points of Fig. 4 support'
+    - 'V_6 is inconsistent between figures: the flux of Fig. 1 at 50 kPa (about 1.9e-4 mol/m2/s at 500
+      degC, 1.5e-5 at 400 degC) times 0.38 mm over p^0.5 gives 3.2e-10 and 2.6e-11, ten times less than
+      the V_6 points of Fig. 4 (3.1e-9 and 2.4e-10). Either the fluxes of Fig. 1, the thickness or the
+      points of Fig. 4 are wrong'
+    - 'overlap with htm:V-P-D-malo2022: which of these samples were already in that paper?'
+    - 'atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of
+      atoms. The flux is measured with a leak detector or from a pressure rise, which suggests molecules:
+      the permeability in atoms would then be twice the value recorded'
+    - 'digitised from Fig. 4: check the points, in particular point 10, half hidden by point 9'
