@@ -1,0 +1,67 @@
+id: htm:Nb-P-H-malo2024
+property: permeability
+law: sieverts
+material: niobium
+isotope: H
+method: gas-permeation
+sample:
+  form: >-
+    plate, about 38 x 38 mm2; 0.30 mm thick if it is Nb_2 (see the flags)
+  purity: >-
+    99.9%
+  surface: >-
+    not polished if it is Nb_2; cleaned with detergent in an ultrasonic bath, rinsed with deionised water,
+    annealed in the rig at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Eq. 4, Fig. 3; Table 1
+reported:
+  form: points
+  file: Nb-P-H-malo2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol * m**-1 * s**-1 * Pa**-0.5
+  digitised_from: Fig. 3 (H2 at 700 mbar)
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 4.49
+      unit: mol * m**-1 * s**-1 * Pa**-0.5
+    act_energy:
+      value: 19258
+      unit: K
+    location: Eq. 4
+note: >-
+  Gas-driven permeation at steady state in the Thermoperm facility, taken by the authors as diffusion-limited
+  (Phi = J d / p^0.5, Eq. 1). H2 at 700 mbar. The law rests on two points only, at about 386 and 489 degC. The
+  authors could not reproduce the permeability computed from solubility and diffusivity, which is several orders
+  of magnitude higher (Fig. 13), and say that no unique expression can be given for Nb because surface and grain
+  structure matter (section 5). Section 4.1 gives "about 300 to 500 degC" for both isotopes together; the range
+  used here is the one of the two H2 points.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - >-
+    sample: Fig. 3 does not name it. Nb_2 (Goodfellow, 0.30 mm) is assumed because Table 1 gives it 0.01 to 700
+    mbar and both gases, against 0.03 to 3 mbar of D2 for Nb_3. The abstract speaks of two different Nb samples
+  - >-
+    pressure dependence: in Fig. 2 the flux of Nb_2 follows p^0.6 (400 degC) and p^0.7 (500 degC) between 2 kPa
+    and 60 kPa instead of p^0.5, so the permeability may be partly limited by the surface: is it an apparent
+    value?
+  - >-
+    isotope ratio: section 5 gives a ratio of H to D permeability of 2.85 at 500 degC, but Eqs. 4 and 5 give
+    3.77 there. The digitised points agree with both equations
+  - >-
+    atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of atoms. The
+    flux is measured with a leak detector or from a pressure rise, which suggests molecules: the permeability in
+    atoms would then be twice the value recorded
+  - >-
+    digitised from Fig. 3: check the points

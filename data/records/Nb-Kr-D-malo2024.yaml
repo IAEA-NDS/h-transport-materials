@@ -1,0 +1,64 @@
+id: htm:Nb-Kr-D-malo2024
+property: recombination_coeff
+material: niobium
+isotope: D
+method: gas-permeation
+sample:
+  form: >-
+    plates, about 38 x 38 mm2: Nb_2 (Goodfellow, 0.30 mm) and Nb_3 (Firmetal, 0.47 mm)
+  purity: >-
+    99.9%
+  surface: >-
+    Nb_2 not polished, Nb_3 mirror-polished; cleaned with detergent in an ultrasonic bath, rinsed with deionised
+    water, annealed in the rig at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Eq. 8, Fig. 6; Eq. 3; Table 1
+reported:
+  form: points
+  file: Nb-Kr-D-malo2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol**-1 * m**4 * s**-1
+  digitised_from: Fig. 6
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 0.0048
+      unit: mol**-1 * m**4 * s**-1
+    act_energy:
+      value: 19910
+      unit: K
+    range:
+      value:
+      - 350
+      - 500
+      unit: degC
+    location: Eq. 8
+note: >-
+  Not measured: the authors compute sigma k2 = sigma k1 / Ks^2 (Eq. 3) from the adsorption constants of Fig. 5
+  (htm:Nb-Kd-D-malo2024) and the solubility of Veleckis and Edwards 1969. With htm:Nb-S-H-veleckis1969, HTM
+  finds the six points of Fig. 6 within 2%. Points 1 to 3 are the Goodfellow material, 4 to 6 the Firmetal one.
+  Eq. 8 is a single fit of the six points (HTM finds 4.4e-3 exp(-19855/T)), which are up to 1.9 times away from
+  it. The values are several orders of magnitude below those of Pick and Sonnenberg 1985, also in Fig. 6 and
+  left out.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - >-
+    the solubility is that of protium, used by the authors for deuterium
+  - >-
+    follows any correction of htm:Nb-Kd-D-malo2024, whose values disagree with Fig. 2 by a factor of 5 to 10
+  - >-
+    atoms or molecules: the solubility counts H atoms. If the flux behind sigma k1 is in mol of D2, Kr for a
+    flux of atoms is twice the value recorded
+  - >-
+    digitised from Fig. 6: check the points, in particular 1, partly hidden by 4, and 2, partly hidden by 5

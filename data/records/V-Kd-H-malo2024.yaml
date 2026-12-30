@@ -1,0 +1,51 @@
+id: htm:V-Kd-H-malo2024
+property: dissociation_coeff
+material: vanadium
+isotope: H
+method: gas-permeation
+sample:
+  form: >-
+    plate VANPAV_1 (Eagle Alloys), about 25 x 25 mm2, 0.60 mm thick
+  purity: >-
+    99.9%
+  surface: >-
+    mirror-polished, Rq = 107 (unit not given); cleaned with detergent in an ultrasonic bath, rinsed with
+    deionised water, annealed in the rig at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Fig. 7; Table 1
+reported:
+  form: points
+  file: V-Kd-H-malo2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol * m**-2 * s**-1 * Pa**-1
+  digitised_from: Fig. 7 (VANPAV_1, 0.3 mbar H2)
+note: >-
+  Gas-driven permeation at steady state in the surface-limited regime. The authors obtain sigma k1 from J =
+  (1/2) sigma k1 p (Eq. 2), which assumes two identical surfaces and a negligible downstream pressure: the
+  factor 1/2 comes from the two surfaces, not from the two atoms of a molecule. sigma is the ratio of real to
+  geometrical area, very close to 1 for all samples (section 4.5). PermRIG facility, H2 at 0.3 mbar. The paper
+  draws a line for each series of Fig. 7 but prints no law, so HTM fits the points. The values of Fig. 7 spread
+  over more than one order of magnitude between samples, which the authors attribute mostly to the surface
+  finish.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - >-
+    pressures: Fig. 7 has VANPAV_1 at 0.3 mbar of H2, but Table 1 gives it more than 0.5 mbar and gives VANPAV_2
+    more than 0.3 mbar. The two may be swapped in one of them
+  - >-
+    atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of atoms. The
+    flux is measured with a leak detector or from a pressure rise, which suggests molecules: Kd in atoms would
+    then be twice the value recorded
+  - >-
+    digitised from Fig. 7: check the points: the diamonds are partly merged with the line of the same colour

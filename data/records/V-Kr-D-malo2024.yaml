@@ -1,0 +1,46 @@
+id: htm:V-Kr-D-malo2024
+property: recombination_coeff
+material: vanadium
+isotope: D
+method: gas-permeation
+sample:
+  form: >-
+    plate V_6 (Goodfellow), about 38 x 38 mm2, 0.38 mm thick
+  purity: >-
+    99.8%
+  surface: >-
+    polished to P1200, Rq = 1121 (unit not given); cleaned with detergent in an ultrasonic bath, rinsed with
+    deionised water, annealed in the rig at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Eq. 3, Fig. 8; Table 1
+reported:
+  form: derived
+  factors:
+  - record: htm:V-Kd-D-malo2024-c
+    power: 1
+  - record: htm:V-S-H-veleckis1969
+    power: -2
+  range_from: htm:V-Kd-D-malo2024-c
+  origin: paper
+  rationale: >-
+    the paper computes the recombination constant as sigma k1 / Ks^2 (Eq. 3) and plots the result in Fig. 8
+note: >-
+  Not measured: sigma k2 = sigma k1 / Ks^2 (Eq. 3). Fig. 8 draws it as a line, without points or a printed law,
+  so HTM computes it from the same inputs. The result is within 3% of the V_6 line of Fig. 8, which corresponds
+  to the series at 0.6 mbar. The other curves of Fig. 8 come from other papers and are left out.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - >-
+    solubility: the paper names Veleckis and Edwards 1969 for Nb only. That it was also used for V is inferred
+    from the agreement with Fig. 8
+  - >-
+    the solubility is that of protium, used by the authors for deuterium
+  - >-
+    follows any correction of htm:V-Kd-D-malo2024-c
+  - >-
+    atoms or molecules: the solubility counts H atoms. If the flux behind sigma k1 is in mol of gas, Kr for a
+    flux of atoms is twice the value recorded

@@ -1,0 +1,53 @@
+id: htm:V-Kd-D-malo2024-d
+property: dissociation_coeff
+material: vanadium
+isotope: D
+method: gas-permeation
+sample:
+  form: >-
+    plate V_6 (Goodfellow), about 38 x 38 mm2, 0.38 mm thick
+  purity: >-
+    99.8%
+  surface: >-
+    polished to P1200, Rq = 1121 (unit not given); cleaned with detergent in an ultrasonic bath, rinsed with
+    deionised water, annealed in the rig at 400 degC for about 24 h under high vacuum
+source:
+  doi: 10.1016/j.jnucmat.2024.155142
+  location: Fig. 7; Table 1
+reported:
+  form: points
+  file: V-Kd-D-malo2024-d.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol * m**-2 * s**-1 * Pa**-1
+  digitised_from: Fig. 7 (V_6, 0.01 mbar D2)
+note: >-
+  Gas-driven permeation at steady state in the surface-limited regime. The authors obtain sigma k1 from J =
+  (1/2) sigma k1 p (Eq. 2), which assumes two identical surfaces and a negligible downstream pressure: the
+  factor 1/2 comes from the two surfaces, not from the two atoms of a molecule. sigma is the ratio of real to
+  geometrical area, very close to 1 for all samples (section 4.5). Thermoperm facility, D2 at 0.01 mbar. The
+  paper draws a line for each series of Fig. 7 but prints no law, so HTM fits the points. The values of Fig. 7
+  spread over more than one order of magnitude between samples, which the authors attribute mostly to the
+  surface finish.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - >-
+    if the fluxes of Fig. 1 are ten times too low (see the flags of htm:V-P-D-malo2024), so is this value
+  - >-
+    gas: Table 1 says V_6 was tested with D2 and H2, but both V_6 series of Fig. 7 are labelled D2 and differ by
+    a factor of 2 to 3. Is one of them H2?
+  - >-
+    atoms or molecules: the paper does not say whether the mol of the flux is of gas molecules or of atoms. The
+    flux is measured with a leak detector or from a pressure rise, which suggests molecules: Kd in atoms would
+    then be twice the value recorded
+  - >-
+    digitised from Fig. 7: check the points
