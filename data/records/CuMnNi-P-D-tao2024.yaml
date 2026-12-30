@@ -1,0 +1,64 @@
+id: htm:CuMnNi-P-D-tao2024
+property: permeability
+law: sieverts
+material: cumnni
+isotope: D
+method: gas-permeation
+sample:
+  form: disc, 10 mm diameter, 0.1 mm thick, outgassed at 473 K in vacuum for 3 h
+  purity: 52.5% Cu, 38% Mn, 9.5% Ni (wt.%), < 0.02% impurities
+  surface: both sides polished (2400 and 4000 grit, then 0.05 um alumina suspension), cleaned with alcohol
+source:
+  doi: 10.1016/j.nme.2024.101694
+  location: Eq. 1 (Table 2), Fig. 3
+reported:
+  form: points
+  file: CuMnNi-P-D-tao2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: mol/m/s/Pa^0.5
+  digitised_from: Fig. 3, squares (centres, from the vector figure)
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 2.7e-08
+      unit: mol/m/s/Pa^0.5
+    act_energy:
+      value: 64
+      unit: kJ/mol
+    range:
+      value: [703, 829]
+      unit: K
+    location: Eq. 1
+note: >-
+  Gas-driven permeation of D2 (99.999%) at an upstream pressure of about 1.0e5 Pa, the permeated deuterium being
+  measured with a mass spectrometer calibrated with a D2 leak (Section 2.2). Three temperatures. The authors give
+  the permeability per Pa^0.5; no test of the pressure dependence is reported. The paper gives an uncertainty of
+  approximately 15% for "the experiments" at the end of the section on desorption (2.3), without saying whether it
+  applies to this property. At the same temperatures as htm:CuMnNi-D-D-tao2024. HTM check: a fit of the digitised
+  points gives 2.73e-8 and 64.3 kJ/mol.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - >-
+    digitised from Fig. 3: check the points
+  - >-
+    amount of deuterium: the paper does not say whether mol counts D2 molecules or D atoms (a factor 2). The
+    spectrometer is calibrated with a D2 leak, but the desorption fluxes of Section 2.3 are in D atoms
+  - >-
+    Sieverts' law is assumed by the unit (Pa^-1/2): only one pressure, about 1.0e5 Pa, is given. Check that nothing
+    in the paper supports or contradicts it
+  - >-
+    temperature range: Section 2.2 says that the permeation tests go from 703 K to 829 K, but the hottest point of
+    Figs. 3 and 4 is at 790 K. The printed range is kept for the law. If 829 K is a misprint or its test is not
+    shown, the law is only supported up to 790 K
+  - >-
+    new material `cumnni`: check its name, families and code (`CuMnNi`, permanent once merged)

@@ -1,0 +1,61 @@
+id: htm:CuGeNi-D-D-tao2024
+property: diffusivity
+material: cugeni
+isotope: D
+method: gas-permeation
+sample:
+  form: disc, 10 mm diameter, 0.1 mm thick, outgassed at 473 K in vacuum for 3 h
+  purity: 87.75% Cu, 12% Ge, 0.25% Ni (wt.%), < 0.02% impurities
+  surface: both sides polished (2400 and 4000 grit, then 0.05 um alumina suspension), cleaned with alcohol
+source:
+  doi: 10.1016/j.nme.2024.101694
+  location: Eq. 4 (Table 3), Fig. 4
+reported:
+  form: points
+  file: CuGeNi-D-D-tao2024.csv
+  x:
+    column: 0
+    quantity: inverse_temperature
+    unit: 1/K
+    factor: 1000.0
+  y:
+    column: 1
+    quantity: value
+    unit: m^2/s
+  digitised_from: Fig. 4, circles (centres, from the vector figure)
+  author_fit:
+    form: arrhenius
+    pre_exp:
+      value: 1.2e-07
+      unit: m^2/s
+    act_energy:
+      value: 32
+      unit: kJ/mol
+    range:
+      value: [703, 829]
+      unit: K
+    location: Eq. 4
+note: >-
+  Gas-driven permeation of D2 (99.999%) at an upstream pressure of about 1.0e5 Pa, the permeated deuterium being
+  measured with a mass spectrometer calibrated with a D2 leak (Section 2.2). Three temperatures. The authors
+  attribute the differences between copper alloys to trapping, which lowers the apparent diffusivity (Section 3.2).
+  The paper gives an uncertainty of approximately 15% for "the experiments" at the end of the section on desorption
+  (2.3), without saying whether it applies to this property. At the same temperatures as htm:CuGeNi-P-D-tao2024. HTM
+  check: a fit of the digitised points gives 1.18e-7 and 32.3 kJ/mol; the law is 15% above the middle point (745 K)
+  and 1 to 2% above the two others.
+curation:
+  status: draft
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  flags:
+  - >-
+    digitised from Fig. 4: check the points
+  - >-
+    the paper does not say how D is obtained from the permeation tests (time lag or fit of the transient; it refers
+    to its Ref. 13 for the device), hence the method `gas-permeation`. If Ref. 13 says time lag, change the method
+  - >-
+    temperature range: Section 2.2 says that the permeation tests go from 703 K to 829 K, but the hottest point of
+    Figs. 3 and 4 is at 787 K. The printed range is kept for the law. If 829 K is a misprint or its test is not
+    shown, the law is only supported up to 787 K
+  - >-
+    new material `cugeni`: check its name, families and code (`CuGeNi`, permanent once merged)
