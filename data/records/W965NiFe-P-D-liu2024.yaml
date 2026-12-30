@@ -44,16 +44,26 @@ note: >-
   result (abstract and Eq. 6); the second is 15 to 16% lower with the printed laws. Consistency check: the slopes of
   the digitised fluxes of Fig. 4 against p^0.5, times 0.5 mm, reproduce the stars within 2%.
 curation:
-  status: draft
+  status: verified
   contributed_by:
   - https://orcid.org/0000-0003-1064-8882
-  flags:
-  - 'digitised from Fig. 6: check the points. The circle at 723 K is partly hidden by a star, so its centre is estimated'
-  - 'Table 1 prints 1.48e-8 with 70.0 kJ/mol for this study, which mixes the two laws of Fig. 6 (1.63e-8 with 70.0, 1.48e-8
-    with 70.5). Check Table 1 of the journal version'
-  - 'amount of deuterium: the paper does not say whether mol counts D2 molecules or D atoms (a factor 2). The flux is
-    measured on masses 4 (D2) and 3 (HD), but Eqs. 1 to 4 equate it to a flux of atoms'
-  - 'read in the SSRN preprint (abstract 4576750), whose equation and figure numbers are used here. The abstract of
-    the journal version prints the same three laws: check the rest against the journal version, in particular the
-    disc diameter (12 mm in the preprint, 20 mm in the journal version)'
-  - 'new material `w_2_46ni_1_04fe`: check its name, families and code (`W965NiFe`, permanent once merged)'
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 474
+    commit: 2e3fda69bce6cb61d79aeb961f8a196928c51223
+    note: 'Verified against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'digitised from Fig. 6: check the points. The circle at 723 K is partly hidden by a star, so its
+      centre is estimated'
+    - Table 1 prints 1.48e-8 with 70.0 kJ/mol for this study, which mixes the two laws of Fig. 6 (1.63e-8
+      with 70.0, 1.48e-8 with 70.5). Check Table 1 of the journal version
+    - 'amount of deuterium: the paper does not say whether mol counts D2 molecules or D atoms (a factor
+      2). The flux is measured on masses 4 (D2) and 3 (HD), but Eqs. 1 to 4 equate it to a flux of atoms'
+    - 'read in the SSRN preprint (abstract 4576750), whose equation and figure numbers are used here.
+      The abstract of the journal version prints the same three laws: check the rest against the journal
+      version, in particular the disc diameter (12 mm in the preprint, 20 mm in the journal version)'
+    - 'new material `w_2_46ni_1_04fe`: check its name, families and code (`W965NiFe`, permanent once merged)'
