@@ -1,0 +1,51 @@
+id: htm:W965NiFe-S-D-liu2024
+property: solubility
+law: sieverts
+material: w_2_46ni_1_04fe
+isotope: D
+method: gas-permeation
+sample:
+  form: disc, 12 mm diameter and 0.5 mm thick, powder mixture liquid-phase sintered at 1773 K in 1 atm H2, heat
+    treated at 1473 K for 6 h, annealed at 1173 K for 2 h; tungsten grains of 43.66 um on average in a Ni-Fe-W binder
+  surface: ground, polished, cleaned with acetone and alcohol; XPS shows WO3 on the surface
+source:
+  doi: 10.1016/j.fusengdes.2024.114440
+  location: Eq. 8
+reported:
+  form: arrhenius
+  pre_exp:
+    value: 1.89e-1
+    unit: mol/m^3/Pa^0.5
+  act_energy:
+    value: 33.8
+    unit: kJ/mol
+  range:
+    value: [723, 923]
+    unit: K
+note: >-
+  Computed by the authors as permeability over diffusivity (htm:W965NiFe-P-D-liu2024, htm:W965NiFe-D-D-liu2024), not
+  measured on its own. The ratio of the printed laws is 1.94e-1 and 33.8 kJ/mol, 2.4% above Eq. 8.
+curation:
+  status: verified
+  contributed_by:
+  - https://orcid.org/0000-0003-1064-8882
+  verifications:
+  - by: github:RemDelaporteMathurin
+    date: 2026-12-30
+    pr: 474
+    commit: 2e3fda69bce6cb61d79aeb961f8a196928c51223
+    note: 'Verified against the paper
+
+
+      Verified by a contributor of the record, as a maintainer allowed to (.github/curation.yaml).'
+    resolved_flags:
+    - 'typed from Eq. 8: check the values and the units'
+    - 'Table 1 prints 1.75e-1 and 33.7 kJ/mol for this study, about 6% below Eq. 8: it is close to the
+      ratio of the table''s own permeability (1.48e-8) and diffusivity. Eq. 8 is kept because the abstract
+      gives it too. Check Table 1 of the journal version'
+    - 'amount of deuterium: the paper does not say whether mol counts D2 molecules or D atoms (a factor
+      2). The flux is measured on masses 4 (D2) and 3 (HD), but Eqs. 1 to 4 equate it to a flux of atoms'
+    - 'read in the SSRN preprint (abstract 4576750), whose equation and figure numbers are used here.
+      The abstract of the journal version prints the same three laws: check the rest against the journal
+      version, in particular the disc diameter (12 mm in the preprint, 20 mm in the journal version)'
+    - 'new material `w_2_46ni_1_04fe`: check its name, families and code (`W965NiFe`, permanent once merged)'
