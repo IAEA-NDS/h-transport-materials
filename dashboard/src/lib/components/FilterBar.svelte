@@ -25,7 +25,7 @@
   }
 </script>
 
-<div class="filters">
+<div class="filters" data-tour="filters">
   <div class="tabs" role="group" aria-label="Property">
     {#each explorer.properties as p (p.id)}
       <button type="button" aria-pressed={p.id === filters.property} onclick={() => explorer.chooseProperty(p.id)}>

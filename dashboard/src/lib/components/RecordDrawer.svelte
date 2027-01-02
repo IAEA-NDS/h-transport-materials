@@ -72,7 +72,7 @@
 
   <RecordDetails {entry} inPackage={difference !== 'added'} {main} link={(id) => `#${id}`} />
 
-  <div class="actions">
+  <div class="actions" data-tour="change">
     <ContributeLinks {entry} {repository} forms={prefill[entry.id]} />
     {#if difference !== 'added'}
       <a class="button" href={resolve('/records/[id]', { id: entry.file })}>

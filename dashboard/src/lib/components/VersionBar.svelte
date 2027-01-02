@@ -1,9 +1,11 @@
 <script lang="ts">
   // Which database is shown: the latest release, or the main branch
+  import type { Snippet } from 'svelte';
   import type { Explorer } from '#lib/explorer.svelte.ts';
   import HelpLink from './HelpLink.svelte';
 
-  let { explorer }: { explorer: Explorer } = $props();
+  /** children: what else the line holds, at its end */
+  let { explorer, children }: { explorer: Explorer; children?: Snippet } = $props();
   const { dev, shown } = $derived(explorer.site);
   const main = $derived(explorer.filters.main);
   const changes = $derived(
@@ -38,9 +40,13 @@
     {#if explorer.mainError}
       <span role="alert">The main branch could not be loaded. Try again later.</span>
     {/if}
+    {@render children?.()}
   </div>
 {:else}
-  <div class="bar main">Development build <code>{shown.version}</code>, not a release.</div>
+  <div class="bar main">
+    <span>Development build <code>{shown.version}</code>, not a release.</span>
+    {@render children?.()}
+  </div>
 {/if}
 
 <style>
